@@ -5,7 +5,7 @@
 //     or to a #heading that is not in the file it points at;
 //   - a numbered case study in case-studies/ (01-name.md) is not linked from the front README.
 // Written style: headings are in title case, and the phrase "plain English" is not used anywhere.
-// Web links are not checked here: third-party sites block bots and would make the build flaky. The site's own tests check the README's links into the live site.
+// Web links are not checked here: third-party sites block bots and would make the build flaky. site/redirects.test.mjs checks the README's links into the new site.
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
