@@ -19,24 +19,38 @@ function luhnValid(digits) {
   return digits.length > 0 && sum % 10 === 0;
 }
 
-/** True when the text holds a 13 to 19 digit number, with spaces or dashes allowed, that passes the Luhn check. */
+/** True when the text holds a 13 to 19 digit number, with single spaces or dashes between groups, that passes the Luhn check. Every run of whole digit groups is tried, so other digits in front of a card number (a phone number, an order number) do not hide it. A digit string that is not a card but passes the check by chance is blocked too: the cost is one ticket handled by hand. */
 function containsPaymentCard(text) {
-  for (const m of String(text).matchAll(/\d(?:[ -]?\d){12,18}/g)) {
-    const digits = m[0].replace(/\D/g, '');
-    if (digits.length >= 13 && digits.length <= 19 && luhnValid(digits)) return true;
+  for (const m of String(text).matchAll(/\d+(?:[ -]\d+)*/g)) {
+    const groups = m[0].split(/[ -]/);
+    for (let from = 0; from < groups.length; from += 1) {
+      let digits = '';
+      for (let to = from; to < groups.length; to += 1) {
+        digits += groups[to];
+        if (digits.length > 19) break;
+        if (digits.length >= 13 && luhnValid(digits)) return true;
+      }
+    }
+    for (const g of groups) { // one long glued run: try every start point inside it
+      for (let start = 0; g.length > 19 && start + 13 <= g.length; start += 1) {
+        for (let len = 13; len <= 19 && start + len <= g.length; len += 1) if (luhnValid(g.slice(start, start + len))) return true;
+      }
+    }
   }
   return false;
 }
 
+const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+// A phone number has a phone shape: an optional country code, then 3-3-4 digits with a space, dot, dash or brackets between the groups. Dates, order numbers and amounts do not have that shape.
+const PHONE = /(?:\+\d{1,2}[\s.-]?)?(?:\(\d{3}\)\s?|\d{3}[\s.-])\d{3}[\s.-]\d{4}\b/g;
+
 /** The text with email addresses and phone numbers replaced by a short note. */
 function redactPersonalData(text) {
-  return String(text)
-    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email removed]')
-    .replace(/\+?\d[\d\s().-]{6,}\d/g, '[phone removed]');
+  return String(text).replace(EMAIL, '[email removed]').replace(PHONE, '[phone removed]');
 }
 
 function containsPersonalData(text) {
-  return /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(text) || /\+?\d[\d\s().-]{6,}\d/.test(text);
+  return new RegExp(EMAIL.source).test(text) || new RegExp(PHONE.source).test(text);
 }
 
 function wordCount(text) {

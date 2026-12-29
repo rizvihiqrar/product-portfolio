@@ -73,13 +73,26 @@ test('DOC-08 a page that does not say it was drafted with AI is caught', () => {
 test('DOC-10 technical specification: a missing part, a guardrail with no real file or no real test, and an empty table are caught', () => {
   assert.deepEqual(checkTechSpec(spec), []);
   assert.match(checkTechSpec(swap(spec, '## Open Risks', '## Risks')).join('\n'), /"Open Risks" is missing/);
-  assert.match(checkTechSpec(swap(spec, '| src/guardrails.mjs | AS-02 |', '| src/nothing.mjs | AS-02 |')).join('\n'), /G1 names a file that does not exist/);
+  assert.match(checkTechSpec(swap(spec, '| src/guardrails.mjs: containsPaymentCard | AS-02 |', '| src/nothing.mjs: containsPaymentCard | AS-02 |')).join('\n'), /G1 names a file that does not exist/);
   assert.match(checkTechSpec(swap(spec, '| AS-02 |', '| AS-99 |')).join('\n'), /G1 names a test that does not exist: AS-99/);
+  assert.match(checkTechSpec(swap(spec, 'src/guardrails.mjs: containsPaymentCard', 'src/guardrails.mjs: noSuchRule')).join('\n'), /G1 names noSuchRule, which src\/guardrails.mjs does not export/);
+  assert.match(checkTechSpec(swap(spec, 'src/guardrails.mjs: containsPaymentCard', 'src/guardrails.mjs')).join('\n'), /G1 names nothing/);
   assert.match(checkTechSpec(swap(spec, '| AS-02 |', '| |')).join('\n'), /G1 names a test that does not exist/);
   assert.match(checkTechSpec(spec.replace(/## Guardrails[\s\S]*?## Responsible AI/, '## Guardrails\n\nNone.\n\n## Responsible AI')).join('\n'), /Guardrails table is empty/);
 });
 
-test('DOC-11 every guardrail is proved by a test that checks the rule it names', () => {
-  const ids = tableRows(section(spec, 'Guardrails')).map((r) => r[0]);
-  assert.deepEqual(ids, ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8']);
+test('DOC-11 the guardrails are G1 to G8, each pointing at its rule and the test that proves it', () => {
+  const rows = tableRows(section(spec, 'Guardrails')).map((r) => [r[0], r[2], r[3]]);
+  assert.deepEqual(rows, [
+    ['G1', 'src/guardrails.mjs: containsPaymentCard', 'AS-02'], ['G2', 'src/guardrails.mjs: limitWords', 'AS-03'],
+    ['G3', 'src/guardrails.mjs: redactPersonalData', 'AS-04'], ['G4', 'src/assistant.mjs: LOW_CONFIDENCE', 'AS-13'],
+    ['G5', 'src/retrieve.mjs: bestArticle', 'AS-06'], ['G6', 'src/assistant.mjs: outputProblems', 'AS-07'],
+    ['G7', 'src/assistant.mjs: applyDecision', 'AS-09'], ['G8', 'src/assistant.mjs: processTicket', 'AS-10'],
+  ]);
+});
+
+test('DOC-12 the technical specification is required: deleting it is a reported problem', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-pm-'));
+  for (const f of ['01-prd.md', '02-competitor-report.md', '03-roadmap.md', '04-ai-teardown.md']) fs.copyFileSync(path.join(DOCS, f), path.join(dir, f));
+  assert.match(checkAll(dir).join('\n'), /05-tech-spec.md is missing/);
 });

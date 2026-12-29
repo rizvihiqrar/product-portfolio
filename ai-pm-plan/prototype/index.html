@@ -102,6 +102,7 @@ summary:focus-visible, select:focus-visible, input:focus-visible { outline: 3px 
   var $ = function (id) { return document.getElementById(id); };
   var current = null;
   var currentTicket = null;
+  var sampleBody = '';
 
   function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
   function badge(text, kind) { return el('span', text, 'badge ' + kind); }
@@ -114,8 +115,9 @@ summary:focus-visible, select:focus-visible, input:focus-visible { outline: 3px 
   $('prompt').textContent = T.PROMPT;
   function loadSample() {
     var t = T.TICKETS.filter(function (x) { return x.id === $('sample').value; })[0];
-    currentTicket = t.id; $('ticket-text').value = t.body;
+    currentTicket = t.id; sampleBody = t.body; $('ticket-text').value = t.body;
   }
+  $('ticket-text').addEventListener('input', function () { currentTicket = $('ticket-text').value === sampleBody ? $('sample').value : 'Custom'; });
   $('sample').addEventListener('change', function () { loadSample(); $('result').textContent = ''; });
   loadSample();
 
@@ -170,7 +172,18 @@ summary:focus-visible, select:focus-visible, input:focus-visible { outline: 3px 
     var problems = T.outputProblems(result, T.ARTICLES);
     card.appendChild(el('p', problems.length ? 'Output rules broken: ' + problems.join('; ') : 'Output rules: all pass (summary length, queue, personal data, source).', 'note'));
     out.appendChild(card);
-    $('send').addEventListener('click', function () { decide('send', dt.value !== result.draft); });
+    $('send').addEventListener('click', function () {
+      var out2 = $('result');
+      if (!dt.value.trim()) {
+        var warn = $('empty-warning');
+        if (!warn) { warn = el('p', 'The reply is empty. Write a reply, or discard the draft.', 'note'); warn.id = 'empty-warning'; dt.parentNode.insertBefore(warn, dt.nextSibling); }
+        dt.focus(); return;
+      }
+      var edited = dt.value !== result.draft;
+      var problems2 = edited ? T.outputProblems({ status: result.status, summary: result.summary, queue: result.queue, source: result.source, draft: dt.value }, T.ARTICLES) : [];
+      decide('send', edited);
+      if (problems2.length) out2.firstChild.appendChild(el('p', 'Note: the reply you sent was edited and no longer matches the article (' + problems2.join('; ') + '). It is logged as edited.', 'note'));
+    });
     $('discard').addEventListener('click', function () { decide('discard'); });
   }
 

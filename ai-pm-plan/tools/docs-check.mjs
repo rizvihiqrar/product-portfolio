@@ -117,7 +117,9 @@ export function checkTechSpec(md, planRoot = path.join(here, '..')) {
   const testText = fs.existsSync(testsDir) ? fs.readdirSync(testsDir).filter((f) => f.endsWith('.mjs')).map((f) => fs.readFileSync(path.join(testsDir, f), 'utf8')).join('\n') : '';
   for (const [id, , where, test] of rows) {
     if (!/^G\d+$/.test(id)) out.push(`technical specification: guardrail "${id}" has no ID like G1`);
-    if (!where || !fs.existsSync(path.join(planRoot, where))) out.push(`technical specification: ${id} names a file that does not exist: ${where}`);
+    const [file, name] = (where ?? '').split(':').map((s) => s.trim());
+    if (!file || !fs.existsSync(path.join(planRoot, file))) out.push(`technical specification: ${id} names a file that does not exist: ${file}`);
+    else if (!name || !new RegExp(`export (function|const) ${name}\\b`).test(fs.readFileSync(path.join(planRoot, file), 'utf8'))) out.push(`technical specification: ${id} names ${name ?? 'nothing'}, which ${file} does not export`);
     if (!/^[A-Z]{2}-\d+$/.test(test ?? '') || !new RegExp(`test\\('${test} `).test(testText)) out.push(`technical specification: ${id} names a test that does not exist: ${test}`);
   }
   return out;
@@ -129,7 +131,7 @@ export function checkAiNote(md, label) {
 }
 
 export function checkAll(docsDir = DOCS) {
-  const missing = ['01-prd.md', '02-competitor-report.md', '03-roadmap.md', '04-ai-teardown.md'].filter((f) => !fs.existsSync(path.join(docsDir, f)));
+  const missing = ['01-prd.md', '02-competitor-report.md', '03-roadmap.md', '04-ai-teardown.md', '05-tech-spec.md'].filter((f) => !fs.existsSync(path.join(docsDir, f)));
   if (missing.length) return missing.map((f) => `the page ${f} is missing from ai-pm-plan/docs`);
   const read = (f) => fs.readFileSync(path.join(docsDir, f), 'utf8');
   const prd = read('01-prd.md');
@@ -137,7 +139,7 @@ export function checkAll(docsDir = DOCS) {
     ...checkPrd(prd), ...checkCompetitors(read('02-competitor-report.md')),
     ...checkRoadmap(read('03-roadmap.md'), prd), ...checkTeardown(read('04-ai-teardown.md')),
   ];
-  if (fs.existsSync(path.join(docsDir, '05-tech-spec.md'))) problems.push(...checkTechSpec(read('05-tech-spec.md'), path.join(docsDir, '..')));
+  problems.push(...checkTechSpec(read('05-tech-spec.md'), path.join(docsDir, '..')));
   for (const f of fs.readdirSync(docsDir).filter((x) => x.endsWith('.md'))) problems.push(...checkAiNote(read(f), f));
   const readme = path.join(docsDir, '..', 'README.md');
   if (fs.existsSync(readme)) problems.push(...checkAiNote(fs.readFileSync(readme, 'utf8'), 'README.md'));

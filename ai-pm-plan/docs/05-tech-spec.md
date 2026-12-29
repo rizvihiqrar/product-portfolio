@@ -31,14 +31,14 @@ One ticket goes in and one result comes out. The result is a suggestion; only an
 
 | ID | Rule | Where | Test |
 |---|---|---|---|
-| G1 | A ticket holding a payment card number is never read, summarized or answered | src/guardrails.mjs | AS-02 |
-| G2 | A summary is 25 words or fewer | src/guardrails.mjs | AS-03 |
-| G3 | A summary never repeats an email address or phone number | src/guardrails.mjs | AS-04 |
-| G4 | The queue is one of the four, and a split decision is marked low confidence | src/stub-model.mjs | AS-13 |
-| G5 | With no fitting article there is no draft and no source, only "not sure" | src/retrieve.mjs | AS-06 |
-| G6 | Every draft names a source article that exists and says only what that article says | src/assistant.mjs | AS-07 |
-| G7 | Nothing is sent without an agent pressing Send; a result is never "sent" | src/assistant.mjs | AS-09 |
-| G8 | The same ticket always gives the same result | src/assistant.mjs | AS-10 |
+| G1 | A ticket holding a payment card number is never read, summarized or answered | src/guardrails.mjs: containsPaymentCard | AS-02 |
+| G2 | A summary is 25 words or fewer | src/guardrails.mjs: limitWords | AS-03 |
+| G3 | A summary never repeats an email address or phone number | src/guardrails.mjs: redactPersonalData | AS-04 |
+| G4 | The queue is one of the four, and a split decision is marked low confidence | src/assistant.mjs: LOW_CONFIDENCE | AS-13 |
+| G5 | With no fitting article there is no draft and no source, only "not sure" | src/retrieve.mjs: bestArticle | AS-06 |
+| G6 | Every draft names a source article that exists and says only what that article says | src/assistant.mjs: outputProblems | AS-07 |
+| G7 | Nothing is sent without an agent pressing Send; a result is never "sent" | src/assistant.mjs: applyDecision | AS-09 |
+| G8 | The same ticket always gives the same result | src/assistant.mjs: processTicket | AS-10 |
 
 ## Responsible AI
 
