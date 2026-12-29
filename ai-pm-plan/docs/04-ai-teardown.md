@@ -15,7 +15,7 @@
 4. The draft reply and its source article appear next to the ticket.
 5. The agent sends, edits or discards the draft. The decision is logged.
 
-In this portfolio the model is a deterministic stand-in, so every number here can be repeated. A real model would change the numbers, not the shape of the checks.
+In this portfolio the model will be a deterministic stand-in, built in a later piece of this plan, so every number can be repeated. A real model would change the numbers, not the shape of the checks.
 
 ## Where It Fails
 

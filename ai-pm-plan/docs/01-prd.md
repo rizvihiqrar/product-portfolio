@@ -43,7 +43,7 @@ Out of scope for the first release:
 |---|---|---|---|
 | M1 | Median time to first reply | 20 percent faster than the pilot baseline | Help desk timestamps in the pilot |
 | M2 | Tickets sent to the wrong queue | Under 8 percent | Weekly queue-move count |
-| M3 | Suggested replies that show a source article | 100 percent | Evaluation set in this folder |
+| M3 | Suggested replies that show a source article | 100 percent | Evaluation set (planned, built in a later piece of this plan) |
 | M4 | Drafts an agent discards | Watched, no target yet | Agent decision log |
 
 The baseline for M1 and M2 is not known yet. Measuring it is the first task of the pilot.

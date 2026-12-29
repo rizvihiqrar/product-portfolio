@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { DOCS, checkAll, checkPrd, checkCompetitors, checkRoadmap, checkTeardown, checkAiNote, problemIds, section, tableRows } from '../tools/docs-check.mjs';
 
@@ -53,6 +54,14 @@ test('DOC-07 teardown: a failure without a measure and a measure without a failu
   assert.match(checkTeardown(swap(tear, '| F6 | Share of drafts', '| F7 | Share of drafts')).join('\n'), /failure F6 has no measure/);
   assert.match(checkTeardown(swap(tear, '| F6 | Share of drafts', '| F7 | Share of drafts')).join('\n'), /F7, which is not a known failure/);
   assert.match(checkTeardown(swap(tear, '## What to Measure', '## Measures')).join('\n'), /"What to Measure" is missing/);
+});
+
+test('DOC-09 a table deleted from a page, a second table in a section, and a missing page are all reported', () => {
+  const noTable = prd.replace(/## Metrics[\s\S]*?## Open Questions/, '## Metrics\n\nNone.\n\n## Open Questions');
+  assert.match(checkPrd(noTable).join('\n'), /Metrics section has no table/);
+  assert.equal(tableRows('| a | b |\n|---|---|\n| 1 | 2 |\n\ntext\n\n| c | d |\n|---|---|\n| 3 | 4 |').length, 1);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-pm-'));
+  assert.match(checkAll(dir).join('\n'), /01-prd.md is missing/);
 });
 
 test('DOC-08 a page that does not say it was drafted with AI is caught', () => {

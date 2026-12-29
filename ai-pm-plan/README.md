@@ -1,6 +1,6 @@
 # AI Product Plan
 
-Made-up product, real method: the pieces of an AI product manager's work, each written down and each checked by a test. The product is **Tidewell Ticket Assistant**, an invented add-on that summarizes support tickets, picks a queue and drafts a reply from help articles. Nothing here uses a real company, a real customer or a paid model.
+Made-up product, real method: the pieces of an AI product manager's work, each written down and each checked by a test. The first four are written pages; the demos and an evaluation set follow in later pieces. The product is **Tidewell Ticket Assistant**, an invented add-on that summarizes support tickets, picks a queue and drafts a reply from help articles. Nothing here uses a real company, a real customer or a paid model.
 
 Drafted with AI (Claude) and checked by the tests in this folder.
 

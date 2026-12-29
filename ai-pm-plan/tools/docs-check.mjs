@@ -18,10 +18,14 @@ export function section(md, heading) {
   return (end < 0 ? rest : rest.slice(0, end)).join('\n');
 }
 
-/** Rows of the first table in a text as arrays of trimmed cells, without the header and the divider. */
+/** Rows of the first table in a text as arrays of trimmed cells, without the header and the divider. Reading stops where the first table ends. */
 export function tableRows(text) {
-  const rows = (text ?? '').split('\n').filter((l) => l.trim().startsWith('|')).map((l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim()));
-  return rows.slice(2);
+  const lines = (text ?? '').split('\n').map((l) => l.trim());
+  const start = lines.findIndex((l) => l.startsWith('|'));
+  if (start < 0) return [];
+  let end = start;
+  while (end < lines.length && lines[end].startsWith('|')) end += 1;
+  return lines.slice(start, end).map((l) => l.replace(/^\||\|$/g, '').split('|').map((c) => c.trim())).slice(2);
 }
 
 function requireSections(md, names, label) {
@@ -33,7 +37,9 @@ export function checkPrd(md) {
   const out = requireSections(md, ['Problem', 'Users', 'Scope', 'Metrics', 'Open Questions'], 'requirements');
   const problems = [...(section(md, 'Problem') ?? '').matchAll(/^- \*\*(P\d+):\*\*/gm)];
   if (problems.length < 1) out.push('requirements: the Problem section lists no numbered problems (P1, P2 ...)');
-  for (const [id, , target, source] of tableRows(section(md, 'Metrics'))) {
+  const metrics = tableRows(section(md, 'Metrics'));
+  if (!metrics.length) out.push('requirements: the Metrics section has no table of metrics');
+  for (const [id, , target, source] of metrics) {
     if (!/^M\d+$/.test(id)) out.push(`requirements: metric "${id}" has no ID like M1`);
     if (!/\d/.test(target ?? '') && !/no target yet/i.test(target ?? '')) out.push(`requirements: metric ${id} has no target number`);
     if (!source) out.push(`requirements: metric ${id} has no source`);
@@ -108,6 +114,8 @@ export function checkAiNote(md, label) {
 }
 
 export function checkAll(docsDir = DOCS) {
+  const missing = ['01-prd.md', '02-competitor-report.md', '03-roadmap.md', '04-ai-teardown.md'].filter((f) => !fs.existsSync(path.join(docsDir, f)));
+  if (missing.length) return missing.map((f) => `the page ${f} is missing from ai-pm-plan/docs`);
   const read = (f) => fs.readFileSync(path.join(docsDir, f), 'utf8');
   const prd = read('01-prd.md');
   const problems = [
@@ -115,6 +123,8 @@ export function checkAll(docsDir = DOCS) {
     ...checkRoadmap(read('03-roadmap.md'), prd), ...checkTeardown(read('04-ai-teardown.md')),
   ];
   for (const f of fs.readdirSync(docsDir).filter((x) => x.endsWith('.md'))) problems.push(...checkAiNote(read(f), f));
+  const readme = path.join(docsDir, '..', 'README.md');
+  if (fs.existsSync(readme)) problems.push(...checkAiNote(fs.readFileSync(readme, 'utf8'), 'README.md'));
   return problems;
 }
 
