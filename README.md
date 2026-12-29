@@ -8,3 +8,7 @@
 | [**Testing Decisions**](https://iqrar-rizvi.github.io/product-management/testing-decisions/) | [Source](case-studies/02-deciding-what-to-test-when-time-is-short.md) |
 | [**Triaging Tickets**](https://iqrar-rizvi.github.io/product-management/triaging-tickets/) | [Source](case-studies/03-rejected-ticket-triage.md) |
 | [**Changes to Release Notes**](https://iqrar-rizvi.github.io/product-management/changes-to-release-notes/) | [Source](case-studies/08-release-notes-to-a-change-brief.md) |
+
+## AI Product Plan
+
+Written pieces for an AI product role (demos follow), on a made-up product, each checked by tests: see [AI Product Plan](ai-pm-plan/README.md).

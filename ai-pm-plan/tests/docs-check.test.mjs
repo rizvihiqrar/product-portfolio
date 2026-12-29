@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { DOCS, checkAll, checkPrd, checkCompetitors, checkRoadmap, checkTeardown, checkAiNote, problemIds, section, tableRows } from '../tools/docs-check.mjs';
+
+const read = (f) => fs.readFileSync(path.join(DOCS, f), 'utf8');
+const prd = read('01-prd.md');
+const comp = read('02-competitor-report.md');
+const road = read('03-roadmap.md');
+const tear = read('04-ai-teardown.md');
+const swap = (text, from, to) => { assert.ok(text.includes(from), `fixture text not found: ${from}`); return text.replace(from, to); };
+
+test('DOC-01 the real pages pass every check', () => {
+  assert.deepEqual(checkAll(), []);
+});
+
+test('DOC-02 section and tableRows read a heading and the first table', () => {
+  assert.match(section(prd, 'Scope'), /In scope/);
+  assert.equal(section(prd, 'Nope'), null);
+  const rows = tableRows(section(prd, 'Metrics'));
+  assert.equal(rows.length, 4);
+  assert.equal(rows[0][0], 'M1');
+});
+
+test('DOC-03 requirements: a missing section, an unnumbered problem list, a metric without a number or source, and an open question without an owner are all caught', () => {
+  assert.match(checkPrd(swap(prd, '## Users', '## Readers')).join('\n'), /"Users" is missing/);
+  assert.match(checkPrd(prd.replace(/- \*\*P(\d):\*\*/g, '- P$1:')).join('\n'), /lists no numbered problems/);
+  assert.match(checkPrd(swap(prd, 'Under 8 percent', 'Lower')).join('\n'), /M2 has no target number/);
+  assert.match(checkPrd(swap(prd, 'Weekly queue-move count', '')).join('\n'), /M2 has no source/);
+  assert.match(checkPrd(swap(prd, 'Owner: Team lead.', '')).join('\n'), /no owner and due date/);
+});
+
+test('DOC-04 competitor report: a row with no source, an undefined source and an unused source are caught', () => {
+  assert.match(checkCompetitors(swap(comp, 'Yes, 25 words at most [S1]', 'Yes, 25 words at most')).join('\n'), /"Ticket summary" claim in column 2 has no source tag/);
+  assert.match(checkCompetitors(swap(comp, '[S4] ', '[S9] ')).join('\n'), /S9 is used but has no line/);
+  assert.match(checkCompetitors(comp + '\n- [S5] A source nobody uses.\n').join('\n'), /S5 is listed in Sources but never used/);
+});
+
+test('DOC-05 roadmap: an item with no problem, an unknown problem and an uncovered problem are caught', () => {
+  assert.match(checkRoadmap(swap(road, '| P1 | Every sample', '| none | Every sample'), prd).join('\n'), /names no problem/);
+  assert.match(checkRoadmap(swap(road, '| P1 | Every sample', '| P9 | Every sample'), prd).join('\n'), /P9, which the requirements do not define/);
+  assert.match(checkRoadmap(swap(road, '| P1 | Every sample', '| P2 | Every sample'), prd).join('\n'), /P1 has no item in Now or Next/);
+});
+
+test('DOC-06 a problem solved only in Later is not counted as covered', () => {
+  const prdTwo = prd.replace('- **P3:**', '- **P4:** A problem nothing solves yet.\n- **P3:**');
+  assert.deepEqual(problemIds(prdTwo), ['P1', 'P2', 'P4', 'P3']);
+  assert.match(checkRoadmap(swap(road, '| Learn from agent edits | P3 |', '| Learn from agent edits | P4 |'), prdTwo).join('\n'), /P4 has no item in Now or Next/);
+});
+
+test('DOC-07 teardown: a failure without a measure and a measure without a failure are caught', () => {
+  assert.match(checkTeardown(swap(tear, '| F6 | Share of drafts', '| F7 | Share of drafts')).join('\n'), /failure F6 has no measure/);
+  assert.match(checkTeardown(swap(tear, '| F6 | Share of drafts', '| F7 | Share of drafts')).join('\n'), /F7, which is not a known failure/);
+  assert.match(checkTeardown(swap(tear, '## What to Measure', '## Measures')).join('\n'), /"What to Measure" is missing/);
+});
+
+test('DOC-09 a table deleted from a page, a second table in a section, and a missing page are all reported', () => {
+  const noTable = prd.replace(/## Metrics[\s\S]*?## Open Questions/, '## Metrics\n\nNone.\n\n## Open Questions');
+  assert.match(checkPrd(noTable).join('\n'), /Metrics section has no table/);
+  assert.equal(tableRows('| a | b |\n|---|---|\n| 1 | 2 |\n\ntext\n\n| c | d |\n|---|---|\n| 3 | 4 |').length, 1);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-pm-'));
+  assert.match(checkAll(dir).join('\n'), /01-prd.md is missing/);
+});
+
+test('DOC-08 a page that does not say it was drafted with AI is caught', () => {
+  assert.deepEqual(checkAiNote(prd, 'x'), []);
+  assert.match(checkAiNote('# Title\n', 'x.md').join(''), /drafted with AI/);
+});

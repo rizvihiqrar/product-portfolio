@@ -1,0 +1,21 @@
+# AI Product Plan
+
+Made-up product, real method: the pieces of an AI product manager's work, each written down and each checked by a test. The first four are written pages; the demos and an evaluation set follow in later pieces. The product is **Tidewell Ticket Assistant**, an invented add-on that summarizes support tickets, picks a queue and drafts a reply from help articles. Nothing here uses a real company, a real customer or a paid model.
+
+Drafted with AI (Claude) and checked by the tests in this folder.
+
+## Pieces So Far
+
+| Piece | What it is | Check |
+|---|---|---|
+| [Requirements](docs/01-prd.md) | Problem, users, scope, metrics and open questions | Every metric has a number and a source; every open question has an owner |
+| [Competitor Report](docs/02-competitor-report.md) | Three made-up products compared | Every claim has a source line, and every source is used |
+| [Roadmap](docs/03-roadmap.md) | Now, next and later | Every item names a problem from the requirements; every problem has an item |
+| [Teardown](docs/04-ai-teardown.md) | How an AI summary works and where it fails | Every way it fails has a measure |
+
+## Run the Checks
+
+```
+node ai-pm-plan/tools/docs-check.mjs
+node --test ai-pm-plan/tests/*.test.mjs
+```
