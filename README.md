@@ -11,4 +11,4 @@
 
 ## AI Product Plan
 
-Written pieces for an AI product role (demos follow), on a made-up product, each checked by tests: see [AI Product Plan](ai-pm-plan/README.md).
+Written pieces for an AI product role (demos follow), on a mock product, each checked by tests: see [AI Product Plan](ai-pm-plan/README.md).

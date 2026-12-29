@@ -2,7 +2,7 @@
 
 | At a Glance | |
 |---|---|
-| Product | Tidewell Ticket Assistant, a made-up add-on for a made-up help desk |
+| Product | Tidewell Ticket Assistant, a mock add-on for a mock help desk |
 | Covers | Architecture, integrations, guardrails, responsible-AI notes, data handling and open risks |
 | Rule | Every guardrail names the file that enforces it and the test that proves it |
 | Drafted | With AI (Claude) and checked by the tests in this folder |
@@ -22,8 +22,8 @@ One ticket goes in and one result comes out. The result is a suggestion; only an
 
 | System | Direction | What passes | Status |
 |---|---|---|---|
-| Help desk (tickets) | In | Ticket text and ticket ID | Made-up sample tickets only; no connection built |
-| Help article store | In | Article ID, title and body | Eight made-up articles in `data/articles.mjs` |
+| Help desk (tickets) | In | Ticket text and ticket ID | Mock sample tickets only; no connection built |
+| Help article store | In | Article ID, title and body | Eight mock articles in `data/articles.mjs` |
 | Language model | Out and back | Ticket text with the instruction in `PROMPT`; summary and queue back | Replaced by a rule-based stand-in; no network call exists |
 | Decision log | Out | Agent action, whether a source was shown, whether it was edited | In memory in the prototype; no storage built |
 
@@ -51,7 +51,7 @@ One ticket goes in and one result comes out. The result is a suggestion; only an
 
 ## Data Handling
 
-- The prototype uses made-up tickets and articles only. It sends nothing over a network and stores nothing.
+- The prototype uses mock tickets and articles only. It sends nothing over a network and stores nothing.
 - A real release would need a decision on retention, on where the model runs and on which ticket types are never sent to it. Those are open questions in the requirements.
 
 ## Open Risks

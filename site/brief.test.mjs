@@ -110,10 +110,10 @@ test('the case study states no figure as a finding: the problem text hedges and 
 });
 
 test('the case study says plainly that the changes are made up and that nothing was measured (the break: remove the note)', () => {
-  assert.match(page, /the changes below are made up/);
+  assert.match(page, /the changes below are mock/);
   assert.match(page, /not a measured result/);
   assert.match(scope.asOf, /made-up/);
-  assert.match(full, /made up/);
+  assert.match(full, /is mock/);
   assert.match(full, /I have not measured it/);
 });
 
