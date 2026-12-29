@@ -3,7 +3,7 @@
 | At a Glance | |
 |---|---|
 | Question | How does an AI ticket summary work, where does it fail, and what should a team measure? |
-| Subject | The summary and reply draft in Tidewell Ticket Assistant, a made-up product |
+| Subject | The summary and reply draft in Tidewell Ticket Assistant, a mock product |
 | Rule | Every way it can fail has a measure |
 | Drafted | With AI (Claude); no real product was opened for this page |
 
@@ -24,7 +24,7 @@ In this portfolio the model will be a deterministic stand-in, built in a later p
 | F1 | The summary drops the one sentence that matters | The agent acts on the wrong problem |
 | F2 | The queue is wrong | The ticket bounces between queues |
 | F3 | The draft states something no article says | A confident wrong answer reaches a customer |
-| F4 | The assistant answers when no article fits | An invented answer instead of "I do not know" |
+| F4 | The assistant answers when no article fits | A fabricated answer instead of "I do not know" |
 | F5 | The summary repeats an email address or phone number | Personal data spreads into places it should not |
 | F6 | An agent stops reading and sends every draft | Errors pass through unchecked |
 

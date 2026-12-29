@@ -71,10 +71,10 @@ test('the counts in the page and the alt text match the data (the break: change 
 });
 
 test('the case study says plainly that the tickets are made up and that nothing was measured (the break: remove the note)', () => {
-  assert.match(page, /the tickets below are made up/);
+  assert.match(page, /the tickets below are mock/);
   assert.match(page, /not a measured result/);
   assert.match(scope.asOf, /made-up/);
-  assert.match(full, /made up/);
+  assert.match(full, /is mock/);
 });
 
 test('the case study links the matching training piece', () => {

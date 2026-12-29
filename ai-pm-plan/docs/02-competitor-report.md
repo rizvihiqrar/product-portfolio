@@ -3,11 +3,11 @@
 | At a Glance | |
 |---|---|
 | Question | Where does Tidewell Ticket Assistant fit next to the other ways to get help with tickets? |
-| Compared | Three made-up products: Quillnote, Ravenhelp and Solace Desk |
+| Compared | Three mock products: Quillnote, Ravenhelp and Solace Desk |
 | Rule | Every claim has a source line, and every source line is used |
-| Drafted | With AI (Claude); the products and sources are invented for this portfolio |
+| Drafted | With AI (Claude); the products and sources are mock, written for this portfolio |
 
-The three products below are made up. Their sources are made-up pages, written for this exercise, so the table shows the method rather than a real market.
+The three products below are mock. Their sources are mock pages, written for this exercise, so the table shows the method rather than a real market.
 
 ## Comparison
 
@@ -31,7 +31,7 @@ Tidewell's first release is the smallest thing that covers all three problems in
 
 ## Sources
 
-- [S1] Tidewell product brief, internal draft 1 (made up for this portfolio).
-- [S2] Quillnote pricing and features page, saved copy 1 (made up).
-- [S3] Ravenhelp feature comparison sheet, saved copy 1 (made up).
-- [S4] Solace Desk plans page, saved copy 1 (made up).
+- [S1] Tidewell product brief, internal draft 1 (mock, written for this portfolio).
+- [S2] Quillnote pricing and features page, saved copy 1 (mock).
+- [S3] Ravenhelp feature comparison sheet, saved copy 1 (mock).
+- [S4] Solace Desk plans page, saved copy 1 (mock).

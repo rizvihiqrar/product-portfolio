@@ -2,14 +2,14 @@
 
 | At a Glance | |
 |---|---|
-| Product | Tidewell Ticket Assistant, a made-up add-on for a made-up help desk |
+| Product | Tidewell Ticket Assistant, a mock add-on for a mock help desk |
 | What it does | Summarizes a support ticket, picks the queue, and drafts a reply from the help articles, always showing its source |
 | Status | Draft 1, written for this portfolio; every number is an assumption, not a measurement |
 | Drafted | With AI (Claude) and checked by the tests in this folder |
 
 ## Problem
 
-Support agents at Tidewell, a made-up software company, read every ticket from the top before they can act. Long threads hide the one sentence that matters. Tickets also land in the wrong queue, and replies are written from memory, so two agents can give two different answers to the same question.
+Support agents at Tidewell, a mock software company, read every ticket from the top before they can act. Long threads hide the one sentence that matters. Tickets also land in the wrong queue, and replies are written from memory, so two agents can give two different answers to the same question.
 
 - **P1:** Reading a long ticket thread takes minutes before any work starts.
 - **P2:** Tickets are sent to the wrong queue and have to be moved by hand.
@@ -35,7 +35,7 @@ Out of scope for the first release:
 - Replying to customers without an agent.
 - Learning from agent edits (a later release, after the first pilot).
 - Languages other than English.
-- Any real customer data; the pilot uses made-up tickets only.
+- Any real customer data; the pilot uses mock tickets only.
 
 ## Metrics
 

@@ -3,14 +3,14 @@
 | At a Glance | |
 |---|---|
 | Question | Can an AI ticket assistant be useful and honest about what it does not know? |
-| Product | Tidewell Ticket Assistant, a made-up add-on for a made-up help desk |
+| Product | Tidewell Ticket Assistant, a mock add-on for a mock help desk |
 | Rule | A person decides; every draft names its source; "not sure" is a correct answer |
-| Evidence | Twenty made-up tickets, ten made-up questions, one fixed rule-based stand-in for the model |
+| Evidence | Twenty mock tickets, ten mock questions, one fixed rule-based stand-in for the model |
 | Drafted | With AI (Claude); the numbers in the Result table are produced by `eval/evaluate.mjs` and checked against `eval/results.json` |
 
 ## The Problem
 
-Support agents read every ticket from the top, tickets land in the wrong queue, and replies are written from memory (see the [requirements](01-prd.md)). A tool that fixes the first two while quietly inventing answers would make the third worse, so the build was shaped around one question: what should the assistant do when it does not know?
+Support agents read every ticket from the top, tickets land in the wrong queue, and replies are written from memory (see the [requirements](01-prd.md)). A tool that fixes the first two while quietly fabricating answers would make the third worse, so the build was shaped around one question: what should the assistant do when it does not know?
 
 ## What Was Decided
 
@@ -38,7 +38,7 @@ The twenty tickets include a ticket holding a card number and a ticket holding a
 | Question search right | 10 of 10 |
 | Assumed cost per 1,000 tickets | $0.1615 |
 
-The assumed cost counts only the tickets that were read (a blocked ticket is never sent to a model) and uses made-up prices of 50 cents per million input tokens and 1.50 dollars per million output tokens and a rough count of 1.3 tokens a word. No model was called. The stand-in answers in a fraction of a millisecond, which says nothing about a real model's time, so no speed claim is made; the run only fails if the stand-in itself passes 50 milliseconds a ticket or the assumed cost passes one dollar per 1,000 tickets.
+The assumed cost counts only the tickets that were read (a blocked ticket is never sent to a model) and uses illustrative prices of 50 cents per million input tokens and 1.50 dollars per million output tokens and a rough count of 1.3 tokens a word. No model was called. The stand-in answers in a fraction of a millisecond, which says nothing about a real model's time, so no speed claim is made; the run only fails if the stand-in itself passes 50 milliseconds a ticket or the assumed cost passes one dollar per 1,000 tickets.
 
 ## What Changed
 
@@ -48,6 +48,6 @@ The assumed cost counts only the tickets that were read (a blocked ticket is nev
 
 ## What Would Be Done Next
 
-- Replace the stand-in with a real model on made-up data, keep every output rule and run this evaluation before and after.
+- Replace the stand-in with a real model on mock data, keep every output rule and run this evaluation before and after.
 - Write 200 labelled tickets by someone who has not seen the rules, and report the numbers again. Until then twenty tickets prove the method, not the accuracy.
 - Measure the pilot baseline in the requirements (time to first reply, wrong-queue rate) before claiming any improvement.
