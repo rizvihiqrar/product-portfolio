@@ -1,0 +1,126 @@
+// Checks the written pieces of the AI product plan, so a page cannot quietly lose a part.
+//   node ai-pm-plan/tools/docs-check.mjs
+// Exit 1 when a rule fails. Each check takes the Markdown text and returns a list of problems (empty when it is fine).
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+export const DOCS = path.join(here, '..', 'docs');
+
+/** The text under a "## Heading" until the next "## " heading, or null when the heading is missing. */
+export function section(md, heading) {
+  const lines = md.replace(/\r\n/g, '\n').split('\n');
+  const start = lines.findIndex((l) => l.trim() === `## ${heading}`);
+  if (start < 0) return null;
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((l) => /^## /.test(l));
+  return (end < 0 ? rest : rest.slice(0, end)).join('\n');
+}
+
+/** Rows of the first table in a text as arrays of trimmed cells, without the header and the divider. */
+export function tableRows(text) {
+  const rows = (text ?? '').split('\n').filter((l) => l.trim().startsWith('|')).map((l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim()));
+  return rows.slice(2);
+}
+
+function requireSections(md, names, label) {
+  return names.filter((n) => section(md, n) === null).map((n) => `${label}: the section "${n}" is missing`);
+}
+
+/** Requirements: every part present, problems numbered, every metric has an ID, a number and a source, every open question an owner and a due date. */
+export function checkPrd(md) {
+  const out = requireSections(md, ['Problem', 'Users', 'Scope', 'Metrics', 'Open Questions'], 'requirements');
+  const problems = [...(section(md, 'Problem') ?? '').matchAll(/^- \*\*(P\d+):\*\*/gm)];
+  if (problems.length < 1) out.push('requirements: the Problem section lists no numbered problems (P1, P2 ...)');
+  for (const [id, , target, source] of tableRows(section(md, 'Metrics'))) {
+    if (!/^M\d+$/.test(id)) out.push(`requirements: metric "${id}" has no ID like M1`);
+    if (!/\d/.test(target ?? '') && !/no target yet/i.test(target ?? '')) out.push(`requirements: metric ${id} has no target number`);
+    if (!source) out.push(`requirements: metric ${id} has no source`);
+  }
+  for (const line of (section(md, 'Open Questions') ?? '').split('\n').filter((l) => l.startsWith('- '))) {
+    if (!/Owner: [^.]+\./.test(line) || !/Due: [^.]+\./.test(line)) out.push(`requirements: an open question has no owner and due date: ${line.slice(2, 50)}`);
+  }
+  return out;
+}
+
+/** The problem IDs a requirements text defines. */
+export function problemIds(prd) {
+  return [...(section(prd, 'Problem') ?? '').matchAll(/^- \*\*(P\d+):\*\*/gm)].map((m) => m[1]);
+}
+
+/** Competitor report: every table row carries a source tag, every tag is defined, every defined source is used. */
+export function checkCompetitors(md) {
+  const out = requireSections(md, ['Comparison', 'Gaps', 'Summary', 'Sources'], 'competitor report');
+  const defined = new Set([...(section(md, 'Sources') ?? '').matchAll(/^- \[(S\d+)\]/gm)].map((m) => m[1]));
+  const used = new Set();
+  for (const row of tableRows(section(md, 'Comparison'))) {
+    row.slice(1).forEach((cell, i) => {
+      const tags = cell.match(/\[S\d+\]/g) ?? [];
+      if (!tags.length) out.push(`competitor report: the "${row[0]}" claim in column ${i + 2} has no source tag`);
+      for (const t of tags) used.add(t.slice(1, -1));
+    });
+  }
+  for (const line of [...(section(md, 'Gaps') ?? '').split('\n'), ...(section(md, 'Summary') ?? '').split('\n')]) {
+    for (const t of line.match(/\[S\d+\]/g) ?? []) used.add(t.slice(1, -1));
+  }
+  for (const t of used) if (!defined.has(t)) out.push(`competitor report: ${t} is used but has no line in Sources`);
+  for (const t of defined) if (!used.has(t)) out.push(`competitor report: ${t} is listed in Sources but never used`);
+  for (const line of (section(md, 'Gaps') ?? '').split('\n').filter((l) => l.startsWith('- '))) {
+    if (!/\[S\d+\]/.test(line)) out.push(`competitor report: a gap has no source tag: ${line.slice(2, 50)}`);
+  }
+  return out;
+}
+
+/** Roadmap: three horizons, every item names a problem that exists, and every problem has an item in Now or Next. */
+export function checkRoadmap(md, prd) {
+  const out = requireSections(md, ['Now', 'Next', 'Later'], 'roadmap');
+  const ids = problemIds(prd);
+  const covered = new Set();
+  for (const horizon of ['Now', 'Next', 'Later']) {
+    for (const [item, solves] of tableRows(section(md, horizon))) {
+      const named = (solves ?? '').match(/P\d+/g) ?? [];
+      if (!named.length) out.push(`roadmap: "${item}" in ${horizon} names no problem it solves`);
+      for (const p of named) {
+        if (!ids.includes(p)) out.push(`roadmap: "${item}" names ${p}, which the requirements do not define`);
+        else if (horizon !== 'Later') covered.add(p);
+      }
+    }
+  }
+  for (const p of ids) if (!covered.has(p)) out.push(`roadmap: ${p} has no item in Now or Next`);
+  return out;
+}
+
+/** Teardown: the three parts, and every failure in the table has a measure. */
+export function checkTeardown(md) {
+  const out = requireSections(md, ['How It Works', 'Where It Fails', 'What to Measure'], 'teardown');
+  const failures = tableRows(section(md, 'Where It Fails')).map((r) => r[0]);
+  const measured = new Set(tableRows(section(md, 'What to Measure')).map((r) => r[0]));
+  if (!failures.length) out.push('teardown: the Where It Fails table is empty');
+  for (const f of failures) if (!measured.has(f)) out.push(`teardown: failure ${f} has no measure`);
+  for (const m of measured) if (!failures.includes(m)) out.push(`teardown: a measure is listed for ${m}, which is not a known failure`);
+  return out;
+}
+
+/** Every page says it was drafted with AI, as the other pages here do. */
+export function checkAiNote(md, label) {
+  return /AI \(Claude\)/.test(md) ? [] : [`${label}: the page does not say it was drafted with AI`];
+}
+
+export function checkAll(docsDir = DOCS) {
+  const read = (f) => fs.readFileSync(path.join(docsDir, f), 'utf8');
+  const prd = read('01-prd.md');
+  const problems = [
+    ...checkPrd(prd), ...checkCompetitors(read('02-competitor-report.md')),
+    ...checkRoadmap(read('03-roadmap.md'), prd), ...checkTeardown(read('04-ai-teardown.md')),
+  ];
+  for (const f of fs.readdirSync(docsDir).filter((x) => x.endsWith('.md'))) problems.push(...checkAiNote(read(f), f));
+  return problems;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const problems = checkAll();
+  for (const p of problems) console.log(p);
+  console.log(problems.length ? `${problems.length} problem(s)` : 'AI product plan pages: all checks pass');
+  process.exit(problems.length ? 1 : 0);
+}

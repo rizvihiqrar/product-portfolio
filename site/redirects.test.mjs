@@ -8,7 +8,7 @@ import { MAP, NEW, page } from './redirects.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 function oldPages(dir = '') {
   return fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((e) => {
-    if (['.git', '.github', 'node_modules', 'site', '_site'].includes(e.name)) return [];
+    if (['.git', '.github', 'node_modules', 'site', '_site', 'ai-pm-plan'].includes(e.name)) return [];
     const rel = dir ? `${dir}/${e.name}` : e.name;
     if (e.isDirectory()) return oldPages(rel);
     return e.name.endsWith('.md') ? [rel.replace(/(^|\/)README\.md$/i, '$1index.html').replace(/\.md$/, '.html')] : [];
