@@ -37,7 +37,7 @@ Who to ask
 
 ## Six Sample Changes
 
-These are mock, for the release of an imaginary booking app.
+These are mock, for the release of a mock booking app.
 
 | Sample change | Kind | Customer must act? | Where it goes | Why |
 |---|---|---|---|---|

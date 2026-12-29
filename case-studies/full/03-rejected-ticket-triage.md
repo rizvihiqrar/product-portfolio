@@ -31,7 +31,7 @@ flowchart TD
 
 ## Six Sample Tickets
 
-These are mock, for a report export feature in an imaginary app.
+These are mock, for a report export feature in a mock app.
 
 | Sample ticket | Who sent it back | Criteria say it? | Label | Why |
 |---|---|---|---|---|
