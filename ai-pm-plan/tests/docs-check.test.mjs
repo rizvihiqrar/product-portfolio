@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { DOCS, checkAll, checkPrd, checkCompetitors, checkRoadmap, checkTeardown, checkAiNote, problemIds, section, tableRows } from '../tools/docs-check.mjs';
+import { DOCS, checkTechSpec, checkAll, checkPrd, checkCompetitors, checkRoadmap, checkTeardown, checkAiNote, problemIds, section, tableRows } from '../tools/docs-check.mjs';
 
 const read = (f) => fs.readFileSync(path.join(DOCS, f), 'utf8');
 const prd = read('01-prd.md');
 const comp = read('02-competitor-report.md');
 const road = read('03-roadmap.md');
 const tear = read('04-ai-teardown.md');
+const spec = read('05-tech-spec.md');
 const swap = (text, from, to) => { assert.ok(text.includes(from), `fixture text not found: ${from}`); return text.replace(from, to); };
 
 test('DOC-01 the real pages pass every check', () => {
@@ -67,4 +68,18 @@ test('DOC-09 a table deleted from a page, a second table in a section, and a mis
 test('DOC-08 a page that does not say it was drafted with AI is caught', () => {
   assert.deepEqual(checkAiNote(prd, 'x'), []);
   assert.match(checkAiNote('# Title\n', 'x.md').join(''), /drafted with AI/);
+});
+
+test('DOC-10 technical specification: a missing part, a guardrail with no real file or no real test, and an empty table are caught', () => {
+  assert.deepEqual(checkTechSpec(spec), []);
+  assert.match(checkTechSpec(swap(spec, '## Open Risks', '## Risks')).join('\n'), /"Open Risks" is missing/);
+  assert.match(checkTechSpec(swap(spec, '| src/guardrails.mjs | AS-02 |', '| src/nothing.mjs | AS-02 |')).join('\n'), /G1 names a file that does not exist/);
+  assert.match(checkTechSpec(swap(spec, '| AS-02 |', '| AS-99 |')).join('\n'), /G1 names a test that does not exist: AS-99/);
+  assert.match(checkTechSpec(swap(spec, '| AS-02 |', '| |')).join('\n'), /G1 names a test that does not exist/);
+  assert.match(checkTechSpec(spec.replace(/## Guardrails[\s\S]*?## Responsible AI/, '## Guardrails\n\nNone.\n\n## Responsible AI')).join('\n'), /Guardrails table is empty/);
+});
+
+test('DOC-11 every guardrail is proved by a test that checks the rule it names', () => {
+  const ids = tableRows(section(spec, 'Guardrails')).map((r) => r[0]);
+  assert.deepEqual(ids, ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8']);
 });

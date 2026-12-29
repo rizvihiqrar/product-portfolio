@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidewell Ticket Assistant: Working Prototype</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1a1f2b; --muted: #4a5262; --line: #c9ced8; --card: #f4f6fa;
+  --primary: #1a4fd0; --primary-fg: #ffffff;
+  --ok-bg: #e3f4e8; --ok-fg: #12542b; --warn-bg: #fff1d6; --warn-fg: #6b3d00; --stop-bg: #fde6e6; --stop-fg: #8a1212;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12151c; --fg: #eef1f7; --muted: #b3bac9; --line: #394152; --card: #1b2030;
+    --primary: #8fb0ff; --primary-fg: #0b1330;
+    --ok-bg: #12301f; --ok-fg: #b6ecc8; --warn-bg: #3a2a08; --warn-fg: #ffd98f; --stop-bg: #3d1717; --stop-fg: #ffb9b9;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Roboto, system-ui, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.5; }
+header, main, footer { max-width: 56rem; margin: 0 auto; padding: 1rem; }
+h1 { font-size: 1.5rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.25rem; margin: 1.25rem 0 .5rem; }
+h3 { font-size: 1.05rem; margin: 1rem 0 .25rem; }
+p { margin: .25rem 0 .75rem; }
+.note { color: var(--muted); }
+nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: .5rem 0 0; }
+a, button { font: inherit; }
+a:not(.btn) { color: var(--primary); text-decoration: underline; }
+a.btn, button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: .5rem 1rem; border-radius: .5rem; border: 2px solid var(--primary); background: transparent; color: var(--fg); text-decoration: none; cursor: pointer; }
+a.btn.primary, button.primary { background: var(--primary); color: var(--primary-fg); }
+a:focus-visible, button:focus-visible, textarea:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: .75rem; padding: 1rem; margin: .75rem 0; }
+.badge { display: inline-block; padding: .125rem .5rem; border-radius: .5rem; font-weight: 700; border: 1px solid currentColor; }
+.badge.ok { background: var(--ok-bg); color: var(--ok-fg); }
+.badge.warn { background: var(--warn-bg); color: var(--warn-fg); }
+.badge.stop { background: var(--stop-bg); color: var(--stop-fg); }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--line); }
+label { display: block; font-weight: 700; margin-bottom: .25rem; }
+textarea { width: 100%; min-height: 8rem; padding: .5rem; font: inherit; color: var(--fg); background: var(--bg); border: 2px solid var(--line); border-radius: .5rem; }
+@media (prefers-reduced-motion: no-preference) { .result { animation: fade .2s ease-out; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+select { width: 100%; min-height: 44px; padding: .5rem; font: inherit; color: var(--fg); background: var(--bg); border: 2px solid var(--line); border-radius: .5rem; }
+input[type=text] { width: 100%; min-height: 44px; padding: .5rem; font: inherit; color: var(--fg); background: var(--bg); border: 2px solid var(--line); border-radius: .5rem; }
+pre { white-space: pre-wrap; background: var(--card); border: 1px solid var(--line); border-radius: .5rem; padding: .75rem; }
+summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+summary:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tidewell Ticket Assistant: Working Prototype</h1>
+  <p class="note">A made-up product with made-up tickets and help articles, drafted with AI (Claude). A fixed set of rules stands in for the language model, so the same ticket always gives the same answer. Nothing leaves this page, and nothing is stored.</p>
+</header>
+<main>
+
+<section aria-labelledby="assistant-h">
+  <h2 id="assistant-h">Ticket Assistant</h2>
+  <p>Pick a sample ticket or type your own, then run the assistant. It suggests; you decide.</p>
+  <label for="sample">Sample ticket</label>
+  <select id="sample"></select>
+  <label for="ticket-text">Ticket text</label>
+  <textarea id="ticket-text"></textarea>
+  <p><button type="button" class="primary" id="run">Run Assistant</button></p>
+  <div id="result" class="result" role="status" aria-live="polite"></div>
+  <details>
+    <summary>See the Instruction the Model Gets</summary>
+    <pre id="prompt"></pre>
+  </details>
+</section>
+
+<section aria-labelledby="log-h">
+  <h2 id="log-h">Decision Log</h2>
+  <table>
+    <caption class="note">Agent decisions in this session</caption>
+    <thead><tr><th scope="col">Ticket</th><th scope="col">Agent Decision</th><th scope="col">Source Shown</th><th scope="col">Edited</th></tr></thead>
+    <tbody id="log-body"><tr id="log-empty"><td colspan="4">No decisions yet.</td></tr></tbody>
+  </table>
+</section>
+
+<section aria-labelledby="ask-h">
+  <h2 id="ask-h">Ask the Help Articles</h2>
+  <p>The same search the assistant uses, on its own. It answers with the article's own words and names the article, or it says it is not sure.</p>
+  <label for="question">Your question</label>
+  <input type="text" id="question" value="How do I invite a teammate to my account?">
+  <p><button type="button" class="primary" id="ask">Ask</button></p>
+  <div id="answer" class="result" role="status" aria-live="polite"></div>
+</section>
+
+</main>
+<footer>
+  <p class="note">Prototype for the AI product plan. Made-up product, made-up data. Rules: no real customer data, a source on every answer, and a person decides.</p>
+</footer>
+<script src="engine.js"></script>
+<script>
+(function () {
+  var T = window.Tidewell;
+  var $ = function (id) { return document.getElementById(id); };
+  var current = null;
+  var currentTicket = null;
+
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+  function badge(text, kind) { return el('span', text, 'badge ' + kind); }
+  function line(label, node) { var p = el('p'); p.appendChild(el('strong', label + ' ')); p.appendChild(typeof node === 'string' ? document.createTextNode(node) : node); return p; }
+  function button(text, id, primary) { var b = el('button', text, primary ? 'primary' : ''); b.type = 'button'; b.id = id; return b; }
+
+  T.TICKETS.forEach(function (t) {
+    var o = el('option', t.id + ': ' + t.body.slice(0, 48) + '...'); o.value = t.id; $('sample').appendChild(o);
+  });
+  $('prompt').textContent = T.PROMPT;
+  function loadSample() {
+    var t = T.TICKETS.filter(function (x) { return x.id === $('sample').value; })[0];
+    currentTicket = t.id; $('ticket-text').value = t.body;
+  }
+  $('sample').addEventListener('change', function () { loadSample(); $('result').textContent = ''; });
+  loadSample();
+
+  function logDecision(d) {
+    var empty = $('log-empty'); if (empty) empty.remove();
+    var tr = el('tr');
+    [currentTicket, d.sent ? 'Sent' : 'Discarded', d.sourceShown ? 'Yes' : 'No', d.edited ? 'Yes' : 'No'].forEach(function (c) { tr.appendChild(el('td', c)); });
+    $('log-body').appendChild(tr);
+  }
+
+  function decide(action, edited) {
+    var d = T.applyDecision(current, action, { edited: Boolean(edited) });
+    logDecision(d);
+    var out = $('result'); out.textContent = '';
+    var card = el('div', undefined, 'card');
+    if (action === 'send') { card.appendChild(badge('Sent', 'ok')); card.appendChild(document.createTextNode(' Reply to ' + currentTicket + ' marked as sent. This is a prototype: nothing was really sent.')); }
+    else { card.appendChild(badge('Discarded', 'warn')); card.appendChild(document.createTextNode(' The draft for ' + currentTicket + ' was discarded.')); }
+    out.appendChild(card);
+    $('run').focus();
+  }
+
+  function show(result) {
+    current = result;
+    var out = $('result'); out.textContent = '';
+    var card = el('div', undefined, 'card');
+    if (result.status === 'blocked') {
+      card.appendChild(badge('Blocked', 'stop'));
+      card.appendChild(document.createTextNode(' ' + result.notes[0]));
+      out.appendChild(card); return;
+    }
+    card.appendChild(line('Summary:', result.summary));
+    var q = el('span'); q.appendChild(badge(result.queue, 'ok'));
+    if (result.lowConfidence) { q.appendChild(document.createTextNode(' ')); q.appendChild(badge('Low confidence', 'warn')); }
+    card.appendChild(line('Suggested queue:', q));
+    if (result.status === 'not-sure') {
+      var s = el('p'); s.appendChild(badge('Not sure', 'warn')); s.appendChild(document.createTextNode(' ' + result.notes[0]));
+      card.appendChild(s);
+      var wl = el('label', 'Your reply (no draft was made)'); wl.htmlFor = 'draft'; card.appendChild(wl);
+      var wt = el('textarea'); wt.id = 'draft'; card.appendChild(wt);
+      var row0 = el('div', undefined, 'row'); row0.appendChild(button('Discard', 'discard')); card.appendChild(row0);
+      out.appendChild(card);
+      $('discard').addEventListener('click', function () { decide('discard'); });
+      return;
+    }
+    card.appendChild(line('Source article:', result.source.id + ' ' + result.source.title));
+    var dl = el('label', 'Draft reply (change it if you need to)'); dl.htmlFor = 'draft'; card.appendChild(dl);
+    var dt = el('textarea'); dt.id = 'draft'; dt.value = result.draft; card.appendChild(dt);
+    card.appendChild(el('p', 'Nothing is sent until you press Send Reply.', 'note'));
+    var row = el('div', undefined, 'row');
+    row.appendChild(button('Send Reply', 'send', true)); row.appendChild(button('Discard Draft', 'discard'));
+    card.appendChild(row);
+    var problems = T.outputProblems(result, T.ARTICLES);
+    card.appendChild(el('p', problems.length ? 'Output rules broken: ' + problems.join('; ') : 'Output rules: all pass (summary length, queue, personal data, source).', 'note'));
+    out.appendChild(card);
+    $('send').addEventListener('click', function () { decide('send', dt.value !== result.draft); });
+    $('discard').addEventListener('click', function () { decide('discard'); });
+  }
+
+  $('run').addEventListener('click', function () {
+    var text = $('ticket-text').value;
+    show(T.processTicket({ id: currentTicket, body: text }, T.ARTICLES));
+  });
+
+  $('ask').addEventListener('click', function () {
+    var r = T.answerQuestion($('question').value, T.ARTICLES);
+    var out = $('answer'); out.textContent = '';
+    var card = el('div', undefined, 'card');
+    if (r.status === 'answered') {
+      card.appendChild(line('Answer:', r.answer));
+      card.appendChild(line('Source:', r.source.id + ' ' + r.source.title));
+    } else {
+      var p = el('p'); p.appendChild(badge('Not sure', 'warn')); p.appendChild(document.createTextNode(' ' + r.message)); card.appendChild(p);
+    }
+    out.appendChild(card);
+  });
+})();
+</script>
+</body>
+</html>

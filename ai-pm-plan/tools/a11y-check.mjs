@@ -67,6 +67,8 @@ export function checkPage(html) {
     if (!m[1].replace(/<[^>]+>/g, '').trim()) out.push('a status badge has no text, so it would be colour alone');
   }
   if (!/a:not\(\.btn\)\s*\{[^}]*color:/.test(css)) out.push('text links have no colour of their own, so the browser default could fail contrast on a dark page');
+  const open = (css.match(/\{/g) ?? []).length;
+  if (open !== (css.match(/\}/g) ?? []).length) out.push('the CSS has unbalanced braces, so the rules after the break are ignored by the browser');
   if (!/min-height:\s*44px/.test(css)) out.push('buttons and links have no 44px minimum height');
   if (!/min-width:\s*44px/.test(css)) out.push('buttons and links have no 44px minimum width');
   if (!/:focus-visible/.test(css)) out.push('there is no visible focus style');
@@ -88,6 +90,6 @@ export function checkPage(html) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const problems = checkPage(fs.readFileSync(process.argv[2] ?? PAGE, 'utf8'));
   for (const p of problems) console.log(p);
-  console.log(problems.length ? `${problems.length} problem(s)` : 'Wireframes: all static accessibility checks pass');
+  console.log(problems.length ? `${problems.length} problem(s)` : 'Page: all static accessibility checks pass');
   process.exit(problems.length ? 1 : 0);
 }

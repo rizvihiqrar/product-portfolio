@@ -108,6 +108,21 @@ export function checkTeardown(md) {
   return out;
 }
 
+/** Technical specification: every part present, and every guardrail names a file that exists and a test ID that exists in the tests folder. */
+export function checkTechSpec(md, planRoot = path.join(here, '..')) {
+  const out = requireSections(md, ['Architecture', 'Integrations', 'Guardrails', 'Responsible AI', 'Data Handling', 'Open Risks'], 'technical specification');
+  const rows = tableRows(section(md, 'Guardrails'));
+  if (!rows.length) out.push('technical specification: the Guardrails table is empty');
+  const testsDir = path.join(planRoot, 'tests');
+  const testText = fs.existsSync(testsDir) ? fs.readdirSync(testsDir).filter((f) => f.endsWith('.mjs')).map((f) => fs.readFileSync(path.join(testsDir, f), 'utf8')).join('\n') : '';
+  for (const [id, , where, test] of rows) {
+    if (!/^G\d+$/.test(id)) out.push(`technical specification: guardrail "${id}" has no ID like G1`);
+    if (!where || !fs.existsSync(path.join(planRoot, where))) out.push(`technical specification: ${id} names a file that does not exist: ${where}`);
+    if (!/^[A-Z]{2}-\d+$/.test(test ?? '') || !new RegExp(`test\\('${test} `).test(testText)) out.push(`technical specification: ${id} names a test that does not exist: ${test}`);
+  }
+  return out;
+}
+
 /** Every page says it was drafted with AI, as the other pages here do. */
 export function checkAiNote(md, label) {
   return /AI \(Claude\)/.test(md) ? [] : [`${label}: the page does not say it was drafted with AI`];
@@ -122,6 +137,7 @@ export function checkAll(docsDir = DOCS) {
     ...checkPrd(prd), ...checkCompetitors(read('02-competitor-report.md')),
     ...checkRoadmap(read('03-roadmap.md'), prd), ...checkTeardown(read('04-ai-teardown.md')),
   ];
+  if (fs.existsSync(path.join(docsDir, '05-tech-spec.md'))) problems.push(...checkTechSpec(read('05-tech-spec.md'), path.join(docsDir, '..')));
   for (const f of fs.readdirSync(docsDir).filter((x) => x.endsWith('.md'))) problems.push(...checkAiNote(read(f), f));
   const readme = path.join(docsDir, '..', 'README.md');
   if (fs.existsSync(readme)) problems.push(...checkAiNote(fs.readFileSync(readme, 'utf8'), 'README.md'));
