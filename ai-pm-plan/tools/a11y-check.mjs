@@ -87,7 +87,7 @@ export function checkPage(html) {
   return out;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   const problems = checkPage(fs.readFileSync(process.argv[2] ?? PAGE, 'utf8'));
   for (const p of problems) console.log(p);
   console.log(problems.length ? `${problems.length} problem(s)` : 'Page: all static accessibility checks pass');

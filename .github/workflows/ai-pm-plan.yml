@@ -25,5 +25,9 @@ jobs:
         run: node ai-pm-plan/tools/a11y-check.mjs ai-pm-plan/prototype/index.html
       - name: The prototype script is up to date
         run: node ai-pm-plan/tools/build-prototype.mjs --check
+      - name: The evaluation results are up to date
+        run: node ai-pm-plan/eval/evaluate.mjs --check
+      - name: The evaluation stays inside its cost and time limits
+        run: node ai-pm-plan/eval/evaluate.mjs
       - name: Tests
         run: node --test ai-pm-plan/tests/*.test.mjs

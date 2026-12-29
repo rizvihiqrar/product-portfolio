@@ -125,13 +125,47 @@ export function checkTechSpec(md, planRoot = path.join(here, '..')) {
   return out;
 }
 
+/** The proof numbers as [label, value] rows, taken from eval/results.json so a page cannot quote a number the evaluation did not produce. */
+export function proofRows(r) {
+  const of = (a, b) => `${a} of ${b}`;
+  return [
+    ['Tickets with the right outcome', of(r.rightOutcome.right, r.rightOutcome.of)],
+    ['Queue matched the label', of(r.queue.right, r.queue.of)],
+    ['Summaries that kept the request', of(r.summaries.keptKeyTerm, r.summaries.of)],
+    ['Drafts that show a source', of(r.drafts.withSource, r.drafts.drafted)],
+    ['Drafts that say only what the article says', of(r.drafts.drafted - r.drafts.ungrounded, r.drafts.drafted)],
+    ['Right article in a draft', of(r.drafts.rightArticle, r.drafts.drafted)],
+    ['Said not sure when an article existed', of(r.notSure.missedAnAnswer, r.notSure.ofTicketsWithAnArticle)],
+    ['Gave an answer when no article fits', of(r.notSure.answeredWhenNoArticle, r.notSure.ofTicketsWithNoArticle)],
+    ['Personal data left in a summary', String(r.personalDataInSummaries)],
+    ['Question search right', of(r.questions.right, r.questions.of)],
+    ['Assumed cost per 1,000 tickets', `$${r.costPerThousandTickets}`],
+  ];
+}
+
+/** Every proof row appears in the page's table with the value the evaluation produced. */
+export function checkProofRows(md, results, label) {
+  const rows = new Map(md.split('\n').filter((l) => l.trim().startsWith('|')).map((l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim())).map(([a, b]) => [a, b]));
+  const out = [];
+  for (const [name, value] of proofRows(results)) {
+    if (!rows.has(name)) out.push(`${label}: the proof row "${name}" is missing`);
+    else if (rows.get(name) !== value) out.push(`${label}: "${name}" says ${rows.get(name)} but the evaluation gives ${value}`);
+  }
+  return out;
+}
+
+/** Case study: every part present, and every number matches the evaluation. */
+export function checkCaseStudy(md, results) {
+  return [...requireSections(md, ['The Problem', 'What Was Decided', 'The Result', 'What Changed', 'What Would Be Done Next'], 'case study'), ...checkProofRows(md, results, 'case study')];
+}
+
 /** Every page says it was drafted with AI, as the other pages here do. */
 export function checkAiNote(md, label) {
   return /AI \(Claude\)/.test(md) ? [] : [`${label}: the page does not say it was drafted with AI`];
 }
 
 export function checkAll(docsDir = DOCS) {
-  const missing = ['01-prd.md', '02-competitor-report.md', '03-roadmap.md', '04-ai-teardown.md', '05-tech-spec.md'].filter((f) => !fs.existsSync(path.join(docsDir, f)));
+  const missing = ['01-prd.md', '02-competitor-report.md', '03-roadmap.md', '04-ai-teardown.md', '05-tech-spec.md', '06-case-study.md'].filter((f) => !fs.existsSync(path.join(docsDir, f)));
   if (missing.length) return missing.map((f) => `the page ${f} is missing from ai-pm-plan/docs`);
   const read = (f) => fs.readFileSync(path.join(docsDir, f), 'utf8');
   const prd = read('01-prd.md');
@@ -140,13 +174,21 @@ export function checkAll(docsDir = DOCS) {
     ...checkRoadmap(read('03-roadmap.md'), prd), ...checkTeardown(read('04-ai-teardown.md')),
   ];
   problems.push(...checkTechSpec(read('05-tech-spec.md'), path.join(docsDir, '..')));
+  const resultsFile = path.join(docsDir, '..', 'eval', 'results.json');
+  if (!fs.existsSync(resultsFile)) problems.push('eval/results.json is missing: run node ai-pm-plan/eval/evaluate.mjs --write');
+  else {
+    const results = JSON.parse(fs.readFileSync(resultsFile, 'utf8'));
+    problems.push(...checkCaseStudy(read('06-case-study.md'), results));
+    const front = path.join(docsDir, '..', 'README.md');
+    if (fs.existsSync(front)) problems.push(...checkProofRows(fs.readFileSync(front, 'utf8'), results, 'README'));
+  }
   for (const f of fs.readdirSync(docsDir).filter((x) => x.endsWith('.md'))) problems.push(...checkAiNote(read(f), f));
   const readme = path.join(docsDir, '..', 'README.md');
   if (fs.existsSync(readme)) problems.push(...checkAiNote(fs.readFileSync(readme, 'utf8'), 'README.md'));
   return problems;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   const problems = checkAll();
   for (const p of problems) console.log(p);
   console.log(problems.length ? `${problems.length} problem(s)` : 'AI product plan pages: all checks pass');
