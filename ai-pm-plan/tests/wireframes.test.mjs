@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { PAGE, checkPage, contrast, luminance } from '../tools/a11y-check.mjs';
 
-const html = fs.readFileSync(PAGE, 'utf8');
+const html = fs.readFileSync(PAGE, 'utf8').replace(/\r\n/g, '\n'); // the same text on a Windows clone as on the CI runner
 const swap = (from, to) => { assert.ok(html.includes(from), `fixture text not found: ${from}`); return html.replace(from, to); };
 const problems = (text) => checkPage(text).join('\n');
 
@@ -19,7 +19,7 @@ test('WF-02 the contrast maths matches known values', () => {
 });
 
 test('WF-03 the page covers the screens the plan promises: an inbox, a ticket with an approval choice, an edit screen, a guardrail screen for no source and one for blocked data, and a log', () => {
-  for (const id of ['inbox', 'ticket', 'edit', 'sent', 'not-sure', 'blocked', 'log']) assert.match(html, new RegExp(`<section class="screen" id="${id}"`));
+  for (const id of ['inbox', 'ticket', 'edit', 'sent', 'not-sure', 'write', 'article', 'blocked', 'log']) assert.match(html, new RegExp(`<section class="screen" id="${id}"`));
   assert.match(html, /Nothing is sent until you press Send Reply/);
   assert.match(html, /did not read it/);
   assert.match(html, /I could not find a help article/);
@@ -67,10 +67,19 @@ test('WF-10 a missing 44px target, focus style, reduced-motion rule or dark them
   assert.match(problems(swap('prefers-color-scheme: dark', 'prefers-color-scheme: light')), /no dark colour scheme/);
 });
 
+test('WF-11 a positive tabindex is caught', () => {
+  assert.match(problems(swap('<label for="draft-view">', '<label tabindex="3" for="draft-view">')), /positive tabindex/);
+});
+
 test('WF-12 text links without their own colour are caught (found by axe on the dark ticket screen)', () => {
   assert.match(problems(swap('a:not(.btn) { color: var(--primary); text-decoration: underline; }', '')), /text links have no colour of their own/);
 });
 
-test('WF-11 a positive tabindex is caught', () => {
-  assert.match(problems(swap('<label for="draft-view">', '<label tabindex="3" for="draft-view">')), /positive tabindex/);
+test('WF-13 Write Reply on the Not Sure screen opens an empty box for that ticket, and Cancel goes back to it (found in review: it used to open the T-101 draft)', () => {
+  const notSure = html.match(/<section class="screen" id="not-sure"[\s\S]*?<\/section>/)[0];
+  assert.match(notSure, /<a class="btn primary" href="#write">Write Reply<\/a>/);
+  const write = html.match(/<section class="screen" id="write"[\s\S]*?<\/section>/)[0];
+  assert.match(write, /<textarea id="draft-write"><\/textarea>/);
+  assert.match(write, /href="#not-sure">Cancel/);
+  assert.doesNotMatch(write, /billing/i);
 });

@@ -61,6 +61,7 @@ textarea { width: 100%; min-height: 8rem; padding: .5rem; font: inherit; color: 
       <li><a class="btn" href="#blocked">Blocked</a></li>
       <li><a class="btn" href="#log">Decision Log</a></li>
       <li><a class="btn" href="?all">Show All Screens</a></li>
+      <li><a class="btn" href="index.html">Show One Screen</a></li>
     </ul>
   </nav>
 </header>
@@ -90,7 +91,7 @@ textarea { width: 100%; min-height: 8rem; padding: .5rem; font: inherit; color: 
     <h3>Assistant Suggestion</h3>
     <p><strong>Summary:</strong> Charged twice in March; wants a refund and a way to change the billing date.</p>
     <p><strong>Suggested queue:</strong> <span class="badge ok">Billing</span></p>
-    <p><strong>Source article:</strong> <a href="#ticket">H-12 Change Your Billing Date</a></p>
+    <p><strong>Source article:</strong> <a href="#article">H-12 Change Your Billing Date</a></p>
     <label for="draft-view">Draft reply (read only until you edit it)</label>
     <textarea id="draft-view" readonly>Hello, thank you for telling us. You can change your billing date under Account, then Billing, as described in the linked article. The second charge has been passed to our billing team for a refund.</textarea>
     <p class="note">Nothing is sent until you press Send Reply.</p>
@@ -106,7 +107,7 @@ textarea { width: 100%; min-height: 8rem; padding: .5rem; font: inherit; color: 
   <h2 id="edit-h">Edit Draft for T-101</h2>
   <label for="draft-edit">Draft reply</label>
   <textarea id="draft-edit">Hello, thank you for telling us. You can change your billing date under Account, then Billing. The second charge has been passed to our billing team for a refund.</textarea>
-  <p class="note">The source article stays shown next to the draft, so you can check each sentence.</p>
+  <p class="note">The source article stays linked next to the draft, so you can check each sentence: <a href="#article">H-12 Change Your Billing Date</a>.</p>
   <div class="row">
     <a class="btn primary" href="#sent">Save and Send</a>
     <a class="btn" href="#ticket">Cancel</a>
@@ -129,10 +130,29 @@ textarea { width: 100%; min-height: 8rem; padding: .5rem; font: inherit; color: 
     <p><strong>Summary:</strong> Customer cannot find how to export a report.</p>
     <p><strong>Best guess for the queue:</strong> How-to (low confidence).</p>
     <div class="row">
-      <a class="btn primary" href="#edit">Write Reply</a>
+      <a class="btn primary" href="#write">Write Reply</a>
       <a class="btn" href="#inbox">Back to Inbox</a>
     </div>
   </div>
+</section>
+
+<section class="screen" id="write" aria-labelledby="write-h">
+  <h2 id="write-h">Write Reply for T-102</h2>
+  <label for="draft-write">Your reply (no draft was made)</label>
+  <textarea id="draft-write"></textarea>
+  <div class="row">
+    <a class="btn primary" href="#sent">Send Reply</a>
+    <a class="btn" href="#not-sure">Cancel</a>
+  </div>
+</section>
+
+<section class="screen" id="article" aria-labelledby="article-h">
+  <h2 id="article-h">Help Article H-12: Change Your Billing Date</h2>
+  <div class="card">
+    <p>Open Account, then Billing, then Billing Date. Pick a new day of the month and save. The change starts with the next charge.</p>
+    <p class="note">A made-up article, written for this wireframe.</p>
+  </div>
+  <p><a class="btn primary" href="#ticket">Back to Ticket</a></p>
 </section>
 
 <section class="screen" id="blocked" aria-labelledby="blocked-h">
@@ -169,13 +189,15 @@ textarea { width: 100%; min-height: 8rem; padding: .5rem; font: inherit; color: 
 <script>
 (function () {
   var body = document.body;
-  if (location.search.indexOf('all') !== -1) { body.className = 'all'; return; }
-  if (!location.hash) body.className = 'no-target';
-  window.addEventListener('hashchange', function () {
+  if (new URLSearchParams(location.search).has('all')) { body.className = 'all'; return; }
+  function show(moveFocus) {
     body.className = location.hash ? '' : 'no-target';
-    var target = document.querySelector(location.hash + ' h2');
-    if (target) { target.setAttribute('tabindex', '-1'); target.focus(); }
-  });
+    var screen = document.getElementById(location.hash.slice(1));
+    var heading = screen && screen.querySelector('h2');
+    if (moveFocus && heading) { heading.setAttribute('tabindex', '-1'); heading.focus(); }
+  }
+  show(false);
+  window.addEventListener('hashchange', function () { show(true); });
 })();
 </script>
 </body>
