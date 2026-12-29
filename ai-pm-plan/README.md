@@ -1,6 +1,6 @@
 # AI Product Plan
 
-Made-up product, real method: the pieces of an AI product manager's work, each written down and each checked by a test. The first four are written pages; the demos and an evaluation set follow in later pieces. The product is **Tidewell Ticket Assistant**, an invented add-on that summarizes support tickets, picks a queue and drafts a reply from help articles. Nothing here uses a real company, a real customer or a paid model.
+Made-up product, real method: the pieces of an AI product manager's work, each written down and each checked by a test. The pages, the wireframes and a working prototype are here; an evaluation set and a case study follow in a later piece. The product is **Tidewell Ticket Assistant**, an invented add-on that summarizes support tickets, picks a queue and drafts a reply from help articles. Nothing here uses a real company, a real customer or a paid model.
 
 Drafted with AI (Claude) and checked by the tests in this folder.
 
@@ -13,13 +13,19 @@ Drafted with AI (Claude) and checked by the tests in this folder.
 | [Roadmap](docs/03-roadmap.md) | Now, next and later | Every item names a problem from the requirements; every problem has an item |
 | [Teardown](docs/04-ai-teardown.md) | How an AI summary works and where it fails | Every way it fails has a measure |
 | [Clickable Wireframes](wireframes/index.html) | Nine screens: inbox, ticket with an approval choice, edit, sent, an article, a guardrail screen for no source (with a blank reply box), a blocked-data screen and a decision log | Static accessibility check: labels, headings, names, links, 44px targets, focus, reduced motion, dark mode, text contrast in both themes |
+| [Technical Specification](docs/05-tech-spec.md) | Architecture, integrations, guardrails, responsible-AI notes, data handling, open risks | Every guardrail names a file that exists and a test that exists |
+| [Working Prototype](prototype/index.html) | A ticket assistant (summary, queue, sourced draft, agent decision, log) and a question search over eight made-up help articles | Tests: output rules on twenty tickets, guardrails, search, no network calls, same results as the source modules |
+
+The model is a fixed set of rules standing in for a language model, so every run is repeatable and nothing is sent anywhere. The rules were written while looking at the twenty sample tickets, so any accuracy number from them is optimistic. The folders: `src/` (the assistant), `data/` (tickets and articles), `prototype/` (the page; `engine.js` is built from `src/` by `tools/build-prototype.mjs`), `tests/`.
 
 ## Run the Checks
 
 ```
 node ai-pm-plan/tools/docs-check.mjs
 node ai-pm-plan/tools/a11y-check.mjs
+node ai-pm-plan/tools/a11y-check.mjs ai-pm-plan/prototype/index.html
+node ai-pm-plan/tools/build-prototype.mjs --check
 node --test ai-pm-plan/tests/*.test.mjs
 ```
 
-The wireframes open straight from the file in any browser (`ai-pm-plan/wireframes/index.html`; add `?all` to the address to see every screen on one page). The static check cannot see what a browser draws, so the page was also run through axe in Chromium and Firefox, light and dark, at a phone width; that run is not part of CI.
+The wireframes and the prototype open straight from the file in any browser (`ai-pm-plan/wireframes/index.html`; add `?all` to the address to see every screen on one page). The static check cannot see what a browser draws, so the page was also run through axe in Chromium and Firefox, light and dark, at a phone width; that run is not part of CI.

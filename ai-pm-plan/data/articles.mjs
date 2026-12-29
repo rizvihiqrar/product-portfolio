@@ -1,0 +1,11 @@
+// Eight made-up help articles for the made-up Tidewell help desk. Nothing here is real.
+export const ARTICLES = [
+  { id: 'H-01', title: 'Reset Your Password', body: 'Open the sign-in page and choose Forgot Password. Enter the email address on your account and we send a reset link. The link works for one hour. If the email does not arrive, check your spam folder and ask for a new link.' },
+  { id: 'H-04', title: 'Export a Report to a Spreadsheet', body: 'Open the report and choose Export. Pick Spreadsheet as the format and select Download. The file holds the same rows you see on screen. Reports with more than 50,000 rows are split into several files.' },
+  { id: 'H-07', title: 'Invite a Teammate', body: 'Open Account, then Team, and choose Invite. Enter the email address of your teammate and pick a role: Admin, Editor or Read Only. They receive an email and join when they accept. You can change a role later under Team.' },
+  { id: 'H-09', title: 'Turn On Two-Step Sign-In', body: 'Open Account, then Security, and choose Two-Step Sign-In. Scan the code with an authenticator app and enter the six digits it shows. Save the backup codes in a safe place. Each backup code works once if you lose your phone.' },
+  { id: 'H-11', title: 'Request a Refund', body: 'Open Account, then Billing, and choose Request a Refund. Pick the charge and tell us why. Refunds for a charge made in the last 30 days are approved automatically and reach your card in 5 to 10 business days.' },
+  { id: 'H-12', title: 'Change Your Billing Date', body: 'Open Account, then Billing, then Billing Date. Pick a new day of the month and save. The change starts with the next charge. You are never charged twice for the same period.' },
+  { id: 'H-14', title: 'Unlock Your Account After Failed Attempts', body: 'After five wrong passwords your account locks for 30 minutes. Wait for the lock to end and sign in again, or use Forgot Password to unlock it right away. Locks protect your account and cannot be turned off.' },
+  { id: 'H-15', title: 'Fix a Report That Will Not Load', body: 'Reload the page and try again. If the report still spins, clear the report filters and choose a shorter date range. Very large date ranges can take several minutes. If it still fails, send us the report name and the time it failed.' },
+];

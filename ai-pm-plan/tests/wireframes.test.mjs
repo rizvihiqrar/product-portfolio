@@ -71,6 +71,10 @@ test('WF-11 a positive tabindex is caught', () => {
   assert.match(problems(swap('<label for="draft-view">', '<label tabindex="3" for="draft-view">')), /positive tabindex/);
 });
 
+test('WF-14 unbalanced braces in the CSS are caught (found in the prototype: a broken rule hid every rule after it, and the other checks still passed)', () => {
+  assert.match(problems(swap('@keyframes fade { from { opacity: 0; } to { opacity: 1; } }', '@keyframes fade { from { opacity: 0; } to { opacity: 1; }')), /unbalanced braces/);
+});
+
 test('WF-12 text links without their own colour are caught (found by axe on the dark ticket screen)', () => {
   assert.match(problems(swap('a:not(.btn) { color: var(--primary); text-decoration: underline; }', '')), /text links have no colour of their own/);
 });

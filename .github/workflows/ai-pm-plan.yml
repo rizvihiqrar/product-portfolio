@@ -21,5 +21,9 @@ jobs:
         run: node ai-pm-plan/tools/docs-check.mjs
       - name: The wireframes pass the static accessibility check
         run: node ai-pm-plan/tools/a11y-check.mjs
+      - name: The prototype passes the static accessibility check
+        run: node ai-pm-plan/tools/a11y-check.mjs ai-pm-plan/prototype/index.html
+      - name: The prototype script is up to date
+        run: node ai-pm-plan/tools/build-prototype.mjs --check
       - name: Tests
         run: node --test ai-pm-plan/tests/*.test.mjs
