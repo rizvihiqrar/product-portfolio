@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidewell Ticket Assistant: Clickable Wireframes</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1a1f2b; --muted: #4a5262; --line: #c9ced8; --card: #f4f6fa;
+  --primary: #1a4fd0; --primary-fg: #ffffff;
+  --ok-bg: #e3f4e8; --ok-fg: #12542b; --warn-bg: #fff1d6; --warn-fg: #6b3d00; --stop-bg: #fde6e6; --stop-fg: #8a1212;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12151c; --fg: #eef1f7; --muted: #b3bac9; --line: #394152; --card: #1b2030;
+    --primary: #8fb0ff; --primary-fg: #0b1330;
+    --ok-bg: #12301f; --ok-fg: #b6ecc8; --warn-bg: #3a2a08; --warn-fg: #ffd98f; --stop-bg: #3d1717; --stop-fg: #ffb9b9;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Roboto, system-ui, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.5; }
+header, main, footer { max-width: 56rem; margin: 0 auto; padding: 1rem; }
+h1 { font-size: 1.5rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.25rem; margin: 1.25rem 0 .5rem; }
+h3 { font-size: 1.05rem; margin: 1rem 0 .25rem; }
+p { margin: .25rem 0 .75rem; }
+.note { color: var(--muted); }
+nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: .5rem 0 0; }
+a, button { font: inherit; }
+a:not(.btn) { color: var(--primary); text-decoration: underline; }
+a.btn, button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: .5rem 1rem; border-radius: .5rem; border: 2px solid var(--primary); background: transparent; color: var(--fg); text-decoration: none; cursor: pointer; }
+a.btn.primary, button.primary { background: var(--primary); color: var(--primary-fg); }
+a:focus-visible, button:focus-visible, textarea:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: .75rem; padding: 1rem; margin: .75rem 0; }
+.badge { display: inline-block; padding: .125rem .5rem; border-radius: .5rem; font-weight: 700; border: 1px solid currentColor; }
+.badge.ok { background: var(--ok-bg); color: var(--ok-fg); }
+.badge.warn { background: var(--warn-bg); color: var(--warn-fg); }
+.badge.stop { background: var(--stop-bg); color: var(--stop-fg); }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--line); }
+label { display: block; font-weight: 700; margin-bottom: .25rem; }
+textarea { width: 100%; min-height: 8rem; padding: .5rem; font: inherit; color: var(--fg); background: var(--bg); border: 2px solid var(--line); border-radius: .5rem; }
+.screen { display: none; }
+.screen:target, .no-target .screen:first-of-type { display: block; }
+.all .screen { display: block; border-top: 2px dashed var(--line); margin-top: 1.5rem; padding-top: .5rem; }
+@media (prefers-reduced-motion: no-preference) { .screen:target { animation: fade .2s ease-out; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+</style>
+<noscript><style>.screen { display: block; border-top: 2px dashed var(--line); margin-top: 1.5rem; }</style></noscript>
+</head>
+<body>
+<header>
+  <h1>Tidewell Ticket Assistant: Clickable Wireframes</h1>
+  <p class="note">A made-up product with made-up tickets. Low-fidelity screens for the plan, drafted with AI (Claude). Nothing here is sent anywhere.</p>
+  <nav aria-label="Screens">
+    <ul>
+      <li><a class="btn" href="#inbox">Inbox</a></li>
+      <li><a class="btn" href="#ticket">Ticket</a></li>
+      <li><a class="btn" href="#not-sure">Not Sure</a></li>
+      <li><a class="btn" href="#blocked">Blocked</a></li>
+      <li><a class="btn" href="#log">Decision Log</a></li>
+      <li><a class="btn" href="?all">Show All Screens</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="screens">
+
+<section class="screen" id="inbox" aria-labelledby="inbox-h">
+  <h2 id="inbox-h">Inbox</h2>
+  <p class="note">Three open tickets. The assistant has read each one and suggests a queue. An agent opens every ticket.</p>
+  <table>
+    <caption class="note">Open tickets, newest first</caption>
+    <thead><tr><th scope="col">Ticket</th><th scope="col">Summary</th><th scope="col">Suggested Queue</th><th scope="col">Open</th></tr></thead>
+    <tbody>
+      <tr><td>T-101</td><td>Customer was billed twice in March and wants a refund.</td><td><span class="badge ok">Billing</span></td><td><a class="btn" href="#ticket">Open T-101</a></td></tr>
+      <tr><td>T-102</td><td>Customer cannot find how to export a report.</td><td><span class="badge warn">Not sure: How-to</span></td><td><a class="btn" href="#not-sure">Open T-102</a></td></tr>
+      <tr><td>T-103</td><td>Summary withheld: the ticket holds payment details.</td><td><span class="badge stop">Blocked</span></td><td><a class="btn" href="#blocked">Open T-103</a></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="screen" id="ticket" aria-labelledby="ticket-h">
+  <h2 id="ticket-h">Ticket T-101</h2>
+  <div class="card">
+    <h3>Customer Message</h3>
+    <p>I was charged twice for March. Please refund the second charge and tell me how to change my billing date so it does not happen again.</p>
+  </div>
+  <div class="card">
+    <h3>Assistant Suggestion</h3>
+    <p><strong>Summary:</strong> Charged twice in March; wants a refund and a way to change the billing date.</p>
+    <p><strong>Suggested queue:</strong> <span class="badge ok">Billing</span></p>
+    <p><strong>Source article:</strong> <a href="#ticket">H-12 Change Your Billing Date</a></p>
+    <label for="draft-view">Draft reply (read only until you edit it)</label>
+    <textarea id="draft-view" readonly>Hello, thank you for telling us. You can change your billing date under Account, then Billing, as described in the linked article. The second charge has been passed to our billing team for a refund.</textarea>
+    <p class="note">Nothing is sent until you press Send Reply.</p>
+    <div class="row">
+      <a class="btn primary" href="#sent">Send Reply</a>
+      <a class="btn" href="#edit">Edit Draft</a>
+      <a class="btn" href="#inbox">Discard Draft</a>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="edit" aria-labelledby="edit-h">
+  <h2 id="edit-h">Edit Draft for T-101</h2>
+  <label for="draft-edit">Draft reply</label>
+  <textarea id="draft-edit">Hello, thank you for telling us. You can change your billing date under Account, then Billing. The second charge has been passed to our billing team for a refund.</textarea>
+  <p class="note">The source article stays shown next to the draft, so you can check each sentence.</p>
+  <div class="row">
+    <a class="btn primary" href="#sent">Save and Send</a>
+    <a class="btn" href="#ticket">Cancel</a>
+  </div>
+</section>
+
+<section class="screen" id="sent" aria-labelledby="sent-h">
+  <h2 id="sent-h">Reply Sent</h2>
+  <p role="status" class="card"><span class="badge ok">Sent</span> Your reply to T-101 was sent. The decision was added to the log.</p>
+  <div class="row">
+    <a class="btn primary" href="#inbox">Back to Inbox</a>
+    <a class="btn" href="#log">View Decision Log</a>
+  </div>
+</section>
+
+<section class="screen" id="not-sure" aria-labelledby="notsure-h">
+  <h2 id="notsure-h">Ticket T-102: Not Sure</h2>
+  <div class="card">
+    <p role="status"><span class="badge warn">Not sure</span> I could not find a help article that answers this ticket, so I have not drafted a reply.</p>
+    <p><strong>Summary:</strong> Customer cannot find how to export a report.</p>
+    <p><strong>Best guess for the queue:</strong> How-to (low confidence).</p>
+    <div class="row">
+      <a class="btn primary" href="#edit">Write Reply</a>
+      <a class="btn" href="#inbox">Back to Inbox</a>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="blocked" aria-labelledby="blocked-h">
+  <h2 id="blocked-h">Ticket T-103: Blocked</h2>
+  <div class="card">
+    <p role="status"><span class="badge stop">Blocked</span> This ticket holds payment card details. The assistant did not read it and has not drafted anything.</p>
+    <p>Handle it by hand and remove the card number from the ticket.</p>
+    <div class="row">
+      <a class="btn primary" href="#inbox">Back to Inbox</a>
+      <a class="btn" href="#log">View Decision Log</a>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="log" aria-labelledby="log-h">
+  <h2 id="log-h">Decision Log</h2>
+  <p class="note">For the team lead. Every draft, what the agent did with it, and whether it showed a source.</p>
+  <table>
+    <caption class="note">Decisions this week</caption>
+    <thead><tr><th scope="col">Ticket</th><th scope="col">Agent Decision</th><th scope="col">Source Shown</th><th scope="col">Edited</th></tr></thead>
+    <tbody>
+      <tr><td>T-099</td><td>Sent</td><td>Yes</td><td>No</td></tr>
+      <tr><td>T-100</td><td>Discarded</td><td>Yes</td><td>Not applicable</td></tr>
+      <tr><td>T-101</td><td>Sent</td><td>Yes</td><td>Yes</td></tr>
+    </tbody>
+  </table>
+  <p><a class="btn primary" href="#inbox">Back to Inbox</a></p>
+</section>
+
+</main>
+<footer>
+  <p class="note">Wireframes for the AI product plan. Made-up product, made-up tickets, no real customer data.</p>
+</footer>
+<script>
+(function () {
+  var body = document.body;
+  if (location.search.indexOf('all') !== -1) { body.className = 'all'; return; }
+  if (!location.hash) body.className = 'no-target';
+  window.addEventListener('hashchange', function () {
+    body.className = location.hash ? '' : 'no-target';
+    var target = document.querySelector(location.hash + ' h2');
+    if (target) { target.setAttribute('tabindex', '-1'); target.focus(); }
+  });
+})();
+</script>
+</body>
+</html>
