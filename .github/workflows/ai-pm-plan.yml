@@ -19,5 +19,7 @@ jobs:
           node-version: 22
       - name: The pages pass their checks
         run: node ai-pm-plan/tools/docs-check.mjs
+      - name: The wireframes pass the static accessibility check
+        run: node ai-pm-plan/tools/a11y-check.mjs
       - name: Tests
         run: node --test ai-pm-plan/tests/*.test.mjs
