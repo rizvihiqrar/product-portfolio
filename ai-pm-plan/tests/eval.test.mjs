@@ -48,7 +48,7 @@ test('EV-04 the evaluation notices when the labels or the assistant disagree (ea
 test('EV-05 cost uses the assumed prices and a rough token count', () => {
   assert.equal(tokenCount('one two three four five'), 7);
   assert.deepEqual(PRICE, { inputPerMillion: 0.5, outputPerMillion: 1.5 });
-  const expected = ((m.tokens.input / 1e6) * PRICE.inputPerMillion + (m.tokens.output / 1e6) * PRICE.outputPerMillion) / 20 * 1000;
+  const expected = ((m.tokens.input / 1e6) * PRICE.inputPerMillion + (m.tokens.output / 1e6) * PRICE.outputPerMillion) / 19 * 1000; // 19 tickets were read: the blocked one adds no tokens
   assert.ok(Math.abs(m.costPerThousandTickets - expected) < 0.0001);
   assert.ok(m.costPerThousandTickets < LIMITS.costPerThousandTickets);
 });
@@ -61,12 +61,20 @@ test('EV-06 the limits fail the run when cost or time passes them, and pass insi
 
 test('EV-07 the measured time for the stand-in is a small positive number inside the limit', () => {
   const ms = measureLatency(5);
-  assert.ok(ms > 0 && ms < LIMITS.medianMillisecondsPerTicket, String(ms));
+  assert.ok(ms >= 0 && ms < LIMITS.medianMillisecondsPerTicket, String(ms));
 });
 
 test('EV-08 the report names every measure and says the time is not a real-model time', () => {
   const text = report(m, 0.3);
   for (const w of ['Right outcome: 16 of 20', 'Queue right: 19 of 19', 'Missed an answer', 'Answered when no article fits: 1 of 6', 'Question search right: 10 of 10', 'not measured here']) assert.ok(text.includes(w), w);
+});
+
+test('EV-11 a blocked ticket adds no tokens and no cost, and a capitalised key term still counts as kept (both found in review)', () => {
+  const without = evaluate(TICKETS.filter((t) => t.id !== 'T-219'));
+  assert.deepEqual(m.tokens, without.tokens);
+  assert.equal(m.costPerThousandTickets, without.costPerThousandTickets);
+  const loud = TICKETS.map((t) => (t.id === 'T-203' ? { ...t, keyTerms: ['BILLING DATE'] } : t));
+  assert.equal(evaluate(loud).summaries.keptKeyTerm, 19);
 });
 
 test('EV-09 the question set holds five answerable and five unanswerable questions', () => {

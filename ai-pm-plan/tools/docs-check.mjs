@@ -188,7 +188,7 @@ export function checkAll(docsDir = DOCS) {
   return problems;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   const problems = checkAll();
   for (const p of problems) console.log(p);
   console.log(problems.length ? `${problems.length} problem(s)` : 'AI product plan pages: all checks pass');

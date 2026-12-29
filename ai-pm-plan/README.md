@@ -15,14 +15,14 @@ Drafted with AI (Claude) and checked by the tests in this folder.
 | [Clickable Wireframes](wireframes/index.html) | Nine screens: inbox, ticket with an approval choice, edit, sent, an article, a guardrail screen for no source (with a blank reply box), a blocked-data screen and a decision log | Static accessibility check: labels, headings, names, links, 44px targets, focus, reduced motion, dark mode, text contrast in both themes |
 | [Technical Specification](docs/05-tech-spec.md) | Architecture, integrations, guardrails, responsible-AI notes, data handling, open risks | Every guardrail names a file that exists and a test that exists |
 | [Evaluation](eval/evaluate.mjs) | Twenty tickets and ten questions scored against labels a person wrote, with an assumed cost and a limit on cost and time | `eval/results.json` must match a fresh run; the run fails past the cost or time limit |
-| [Case Study](docs/06-case-study.md) | What was decided, the numbers, where the misses are and what would be done next | Every number in it must equal the evaluation's |
+| [Case Study](docs/06-case-study.md) | What was decided, the numbers, where the misses are and what would be done next | Every number in its Result table must equal the evaluation's |
 | [Working Prototype](prototype/index.html) | A ticket assistant (summary, queue, sourced draft, agent decision, log) and a question search over eight made-up help articles | Tests: output rules on twenty tickets, guardrails, search, no network calls, same results as the source modules |
 
 The model is a fixed set of rules standing in for a language model, so every run is repeatable and nothing is sent anywhere. The rules were written while looking at the twenty sample tickets, so any accuracy number from them is optimistic. The folders: `src/` (the assistant), `data/` (tickets and articles), `prototype/` (the page; `engine.js` is built from `src/` by `tools/build-prototype.mjs`), `tests/`.
 
 ## Proof Numbers
 
-Twenty made-up tickets and ten made-up questions, one fixed rule-based stand-in for the model. The rules were written while looking at these tickets, so these numbers show the method works, not how a real model would score. The search is where the misses are: 3 tickets with a fitting article got "not sure" and 1 with none got a draft from the wrong article.
+Twenty made-up tickets and ten made-up questions, one fixed rule-based stand-in for the model. The rules were written while looking at these tickets, so these numbers show the method works, not how a real model would score. The search is where the misses are: see the two "not sure" and "gave an answer" rows.
 
 | Measure | Result |
 |---|---|
@@ -36,7 +36,7 @@ Twenty made-up tickets and ten made-up questions, one fixed rule-based stand-in 
 | Gave an answer when no article fits | 1 of 6 |
 | Personal data left in a summary | 0 |
 | Question search right | 10 of 10 |
-| Assumed cost per 1,000 tickets | $0.1563 |
+| Assumed cost per 1,000 tickets | $0.1615 |
 
 ## Run the Checks
 

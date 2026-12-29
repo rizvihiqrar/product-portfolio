@@ -6,7 +6,7 @@
 | Product | Tidewell Ticket Assistant, a made-up add-on for a made-up help desk |
 | Rule | A person decides; every draft names its source; "not sure" is a correct answer |
 | Evidence | Twenty made-up tickets, ten made-up questions, one fixed rule-based stand-in for the model |
-| Drafted | With AI (Claude); the numbers below are produced by `eval/evaluate.mjs` and checked against `eval/results.json` |
+| Drafted | With AI (Claude); the numbers in the Result table are produced by `eval/evaluate.mjs` and checked against `eval/results.json` |
 
 ## The Problem
 
@@ -22,7 +22,7 @@ Support agents read every ticket from the top, tickets land in the wrong queue, 
 
 ## The Result
 
-The twenty tickets include one with a card number and one with an email address and phone number. The rules were written while looking at these tickets, so every number below is optimistic: it shows the method works, not how a real model would score.
+The twenty tickets include a ticket holding a card number and a ticket holding an email address and phone number. The rules were written while looking at these tickets, so every number below is optimistic: it shows the method works, not how a real model would score.
 
 | Measure | Result |
 |---|---|
@@ -36,13 +36,13 @@ The twenty tickets include one with a card number and one with an email address 
 | Gave an answer when no article fits | 1 of 6 |
 | Personal data left in a summary | 0 |
 | Question search right | 10 of 10 |
-| Assumed cost per 1,000 tickets | $0.1563 |
+| Assumed cost per 1,000 tickets | $0.1615 |
 
-The assumed cost uses made-up prices of 50 cents per million input tokens and 1.50 dollars per million output tokens and a rough count of 1.3 tokens a word. No model was called. The stand-in answers in a fraction of a millisecond, which says nothing about a real model's time, so no speed claim is made; the run only fails if the stand-in itself passes 50 milliseconds a ticket or the assumed cost passes one dollar per 1,000 tickets.
+The assumed cost counts only the tickets that were read (a blocked ticket is never sent to a model) and uses made-up prices of 50 cents per million input tokens and 1.50 dollars per million output tokens and a rough count of 1.3 tokens a word. No model was called. The stand-in answers in a fraction of a millisecond, which says nothing about a real model's time, so no speed claim is made; the run only fails if the stand-in itself passes 50 milliseconds a ticket or the assumed cost passes one dollar per 1,000 tickets.
 
 ## What Changed
 
-- **Where the misses are.** The queue and the summaries did well because they were tuned on these tickets. The search is where the honest misses show: three tickets with a fitting article got "not sure", and one ticket with no fitting article got a draft from the wrong article. The second kind is the dangerous one; the first costs an agent a few minutes.
+- **Where the misses are.** The queue and the summaries did well because they were tuned on these tickets. The search is where the honest misses show: the two misses in the table are a "not sure" on a ticket that had a fitting article, and an answer on a ticket that had none. The second kind is the dangerous one; the first costs an agent a few minutes.
 - **The threshold is a trade.** Lowering the search score would turn some misses into answers and some "not sure" into wrong drafts. The numbers let that trade be argued with a count instead of a feeling.
 - **A guardrail was weaker than it looked.** A code review found that extra digits in front of a card number hid it from the card check. It was fixed and tested; the lesson is to test each guardrail with the input an attacker or a tired customer would actually send.
 

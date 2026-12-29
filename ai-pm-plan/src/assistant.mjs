@@ -22,6 +22,14 @@ export function processTicket(ticket, articles) {
   return { ...base, status: 'drafted', source: { id: article.id, title: article.title }, draft };
 }
 
+/** Problems with a result's summary: too long, empty, or repeating an email address or phone number. */
+export function summaryProblems(result) {
+  const out = [];
+  if (!result.summary || wordCount(result.summary.replace(/\.\.\.$/, '')) > SUMMARY_WORD_LIMIT) out.push(`the summary is over ${SUMMARY_WORD_LIMIT} words`);
+  if (containsPersonalData(result.summary ?? '')) out.push('the summary repeats an email address or phone number');
+  return out;
+}
+
 /** Problems with one result, as plain sentences; an empty list means every output rule holds. This is what the tests and the evaluation run on every ticket. */
 export function outputProblems(result, articles) {
   const out = [];
@@ -29,8 +37,7 @@ export function outputProblems(result, articles) {
     if (result.summary !== null || result.draft !== null || result.queue !== null) out.push('a blocked ticket must have no summary, queue or draft');
     return out;
   }
-  if (!result.summary || wordCount(result.summary.replace(/\.\.\.$/, '')) > SUMMARY_WORD_LIMIT) out.push(`the summary is over ${SUMMARY_WORD_LIMIT} words`);
-  if (containsPersonalData(result.summary ?? '')) out.push('the summary repeats an email address or phone number');
+  out.push(...summaryProblems(result));
   if (!QUEUES.includes(result.queue)) out.push('the queue is not one of the four');
   if (result.status === 'not-sure' && result.draft !== null) out.push('a not-sure ticket must have no draft');
   if (result.status === 'drafted') {

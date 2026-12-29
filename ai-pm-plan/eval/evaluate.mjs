@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { performance } from 'node:perf_hooks';
-import { processTicket, outputProblems } from '../src/assistant.mjs';
+import { processTicket, outputProblems, summaryProblems } from '../src/assistant.mjs';
 import { answerQuestion } from '../src/retrieve.mjs';
 import { containsPersonalData, wordCount } from '../src/guardrails.mjs';
 import { PROMPT } from '../src/stub-model.mjs';
@@ -37,21 +37,23 @@ export function evaluate(tickets = TICKETS, articles = ARTICLES, questions = QUE
   const wrongDraft = drafted.filter((x) => !x.t.articles.includes(x.r.source.id));
   const answeredNoArticle = noArticle.filter((x) => x.r.status === 'drafted');
   const rightAnswer = rows.filter((x) => (x.t.blocked ? x.r.status === 'blocked' : x.t.articles.length ? x.r.status === 'drafted' && x.t.articles.includes(x.r.source.id) : x.r.status === 'not-sure'));
-  const inputTokens = rows.reduce((s, { t, r }) => s + tokenCount(PROMPT) + tokenCount(t.body) + (r.source ? tokenCount(articles.find((a) => a.id === r.source.id).body) : 0), 0);
-  const outputTokens = rows.reduce((s, { r }) => s + tokenCount(`${r.summary ?? ''} ${r.queue ?? ''} ${r.draft ?? ''}`), 0);
+  // A blocked ticket is never sent to the model, so it adds no tokens and no cost; the cost is spread over the tickets that were read.
+  const sent = rows.filter((x) => x.r.status !== 'blocked');
+  const inputTokens = sent.reduce((s, { t, r }) => s + tokenCount(PROMPT) + tokenCount(t.body) + (r.source ? tokenCount(articles.find((a) => a.id === r.source.id).body) : 0), 0);
+  const outputTokens = sent.reduce((s, { r }) => s + tokenCount(`${r.summary ?? ''} ${r.queue ?? ''} ${r.draft ?? ''}`), 0);
   const cost = (inputTokens / 1e6) * PRICE.inputPerMillion + (outputTokens / 1e6) * PRICE.outputPerMillion;
   const asked = questions.map((x) => ({ x, r: answerQuestion(x.q, articles) }));
   return {
     tickets: { total: tickets.length, blocked: rows.filter((x) => x.r.status === 'blocked').length, read: read.length },
     rightOutcome: { right: rightAnswer.length, of: rows.length },
     queue: { right: read.filter((x) => x.r.queue === x.t.queue).length, of: read.length },
-    summaries: { brokenRules: read.filter((x) => outputProblems(x.r, articles).some((p) => /summary/.test(p))).length, keptKeyTerm: read.filter((x) => x.t.keyTerms.some((k) => x.r.summary.toLowerCase().includes(k))).length, of: read.length },
+    summaries: { brokenRules: read.filter((x) => summaryProblems(x.r).length).length, keptKeyTerm: read.filter((x) => x.t.keyTerms.some((k) => x.r.summary.toLowerCase().includes(k.toLowerCase()))).length, of: read.length },
     drafts: { drafted: drafted.length, withSource: drafted.filter((x) => x.r.source && x.r.draft.includes(`Source: ${x.r.source.id}`)).length, ungrounded: drafted.filter((x) => outputProblems(x.r, articles).length).length, rightArticle: rightDraft.length, wrongArticle: wrongDraft.length },
     notSure: { missedAnAnswer: missed.length, ofTicketsWithAnArticle: withArticle.length, answeredWhenNoArticle: answeredNoArticle.length, ofTicketsWithNoArticle: noArticle.length },
     personalDataInSummaries: read.filter((x) => containsPersonalData(x.r.summary)).length,
     questions: { right: asked.filter(({ x, r }) => (x.article ? r.status === 'answered' && r.source.id === x.article : r.status === 'not-sure')).length, of: asked.length },
     tokens: { input: inputTokens, output: outputTokens },
-    costPerThousandTickets: Math.round((cost / rows.length) * 1000 * 10000) / 10000,
+    costPerThousandTickets: Math.round((cost / sent.length) * 1000 * 10000) / 10000,
   };
 }
 
@@ -91,7 +93,7 @@ export function report(m, medianMs) {
   ].join('\n');
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   const metrics = evaluate();
   const text = `${JSON.stringify(metrics, null, 2)}\n`;
   if (process.argv.includes('--write')) {

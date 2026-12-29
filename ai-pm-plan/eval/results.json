@@ -36,8 +36,8 @@
     "of": 10
   },
   "tokens": {
-    "input": 2878,
+    "input": 2764,
     "output": 1124
   },
-  "costPerThousandTickets": 0.1563
+  "costPerThousandTickets": 0.1615
 }
