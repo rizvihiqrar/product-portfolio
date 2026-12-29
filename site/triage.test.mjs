@@ -70,10 +70,10 @@ test('the counts in the page and the alt text match the data (the break: change 
   assert.ok(card.visualAlt.includes('spec gap') && card.visualAlt.includes('implementation gap'));
 });
 
-test('the case study says plainly that the tickets are made up and that nothing was measured (the break: remove the note)', () => {
+test('the case study says plainly that the tickets are mock and that nothing was measured (the break: remove the note)', () => {
   assert.match(page, /the tickets below are mock/);
   assert.match(page, /not a measured result/);
-  assert.match(scope.asOf, /made-up/);
+  assert.match(scope.asOf, /mock/);
   assert.match(full, /is mock/);
 });
 

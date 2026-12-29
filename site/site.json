@@ -496,7 +496,7 @@
       "components": {
         "scope": {
           "alt": "Six sample rejected tickets: three go back to the developer as implementation gaps and three go to the requirement owner as spec gaps.",
-          "asOf": "Six made-up tickets for an imaginary report export.",
+          "asOf": "Six mock tickets for a mock report export.",
           "events": [
             {
               "id": "tester",
@@ -597,8 +597,8 @@
       "full": "case-studies/full/08-release-notes-to-a-change-brief.md",
       "components": {
         "scope": {
-          "alt": "Six sample changes in an imaginary release: two need the customer to act and go in an action box, three get one line, and one stays in the release notes.",
-          "asOf": "Six made-up changes for an imaginary booking app.",
+          "alt": "Six sample changes in a mock release: two need the customer to act and go in an action box, three get one line, and one stays in the release notes.",
+          "asOf": "Six mock changes for a mock booking app.",
           "events": [
             {
               "id": "new",
